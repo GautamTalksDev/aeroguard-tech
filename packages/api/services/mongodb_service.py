@@ -11,21 +11,40 @@ from pymongo.errors import CollectionInvalid, OperationFailure
 import json
 
 class MongoDBService:
+    # Mock data storage - shared across instances for consistent demo/test state
+    _mock_data = {
+        "incidents": [],
+        "decisions": [],
+        "audit": [],
+        "signals": [],
+        "signals_ts": [],
+        "decision_log": [],
+        "time_series": [],
+        "vector_embeddings": {}
+    }
+
     def __init__(self):
         self.uri = os.getenv("MONGODB_URI", "")
         self.db_name = os.getenv("MONGODB_DB", "aeroguard")
         
-        # PRODUCTION MODE: Force real connection
-        self.use_mock = False
-        
+        # Respect environment variable for mock mode
+        self.use_mock = os.getenv("USE_MOCK_MONGODB", "false").lower() == "true"
+        # If in DEMO mode and no URI is provided, default to mock
+        if os.getenv("MODE", "DEMO") == "DEMO" and not self.uri:
+            self.use_mock = True
+            
         self.client: Optional[AsyncIOMotorClient] = None
         self.db: Optional[AsyncIOMotorDatabase] = None
         
-        # Mock data storage (Disabled/Empty)
-        self._mock_data = {}
+        if self.use_mock:
+            print("MongoDB Service: Initialized in MOCK mode")
     
     async def connect(self):
         """Connect to MongoDB Atlas with optimized settings"""
+        if self.use_mock:
+            print("MongoDB Service: Skipping real connection (MOCK mode active)")
+            return
+            
         # Optimized connection settings - FAIL FAST
         self.client = AsyncIOMotorClient(
             self.uri,

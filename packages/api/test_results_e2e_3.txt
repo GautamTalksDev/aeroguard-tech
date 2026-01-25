@@ -1,0 +1,177 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\gauta\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api
+configfile: pytest.ini
+plugins: anyio-4.9.0, asyncio-1.1.0, cov-7.0.0, xprocess-1.0.2
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_e2e.py::test_health_endpoint_performance PASSED               [ 14%]
+tests/test_e2e.py::test_ready_endpoint_dependency_status FAILED          [ 28%]
+tests/test_e2e.py::test_create_and_retrieve_incident FAILED              [ 42%]
+tests/test_e2e.py::test_websocket_real_time_events PASSED                [ 57%]
+tests/test_e2e.py::test_triage_endpoint_and_audit FAILED                 [ 71%]
+tests/test_e2e.py::test_elevenlabs_audio_endpoint FAILED                 [ 85%]
+tests/test_e2e.py::test_solana_endpoint PASSED                           [100%]
+
+================================== FAILURES ===================================
+____________________ test_ready_endpoint_dependency_status ____________________
+
+    @pytest.mark.asyncio
+    async def test_ready_endpoint_dependency_status():
+        """Test /ready returns dependency status"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL) as client:
+            response = await client.get("/ready")
+    
+>           assert response.status_code == 200, "Ready endpoint should return 200"
+E           AssertionError: Ready endpoint should return 200
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\test_e2e.py:40: AssertionError
+______________________ test_create_and_retrieve_incident ______________________
+
+    @pytest.mark.asyncio
+    async def test_create_and_retrieve_incident():
+        """Test POST create incident -> GET incidents includes it"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
+            # Create incident
+            incident_data = {
+                "title": f"E2E Test Incident {datetime.utcnow().timestamp()}",
+                "description": "End-to-end test incident",
+                "type": "test",
+                "source": "e2e_test",
+                "severity": "high",
+                "status": "new",
+                "location": {
+                    "latitude": 45.4215,
+                    "longitude": -75.6972
+                }
+            }
+    
+            create_response = await client.post("/api/v1/incidents/", json=incident_data)
+            assert create_response.status_code == 201, f"Failed to create incident: {create_response.text}"
+    
+            created_incident = create_response.json()
+            incident_id = created_incident.get("incident_id") or created_incident.get("_id")
+            assert incident_id, "Created incident should have an ID"
+    
+            print(f"\u2713 Created incident: {incident_id}")
+    
+            # Retrieve incidents
+            await asyncio.sleep(0.5)  # Brief delay for DB consistency
+            list_response = await client.get("/api/v1/incidents?limit=100")
+>           assert list_response.status_code == 200, "Failed to retrieve incidents"
+E           AssertionError: Failed to retrieve incidents
+E           assert 307 == 200
+E            +  where 307 = <Response [307 Temporary Redirect]>.status_code
+
+tests\test_e2e.py:87: AssertionError
+---------------------------- Captured stdout call -----------------------------
+\u2713 Created incident: inc_aee9f8ec
+_______________________ test_triage_endpoint_and_audit ________________________
+
+    @pytest.mark.asyncio
+    async def test_triage_endpoint_and_audit():
+        """Test triage endpoint runs and persists; audit entry created"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=10.0) as client:
+            # Create triage request
+            triage_request = {
+                "request_id": f"e2e_test_{int(datetime.utcnow().timestamp())}",
+                "signals": [
+                    {
+                        "signal_id": "test_sig_1",
+                        "signal_type": "security",
+                        "source": "test",
+                        "timestamp": datetime.utcnow().isoformat(),
+                        "value": 0.8,
+                        "metadata": {}
+                    },
+                    {
+                        "signal_id": "test_sig_2",
+                        "signal_type": "threat",
+                        "source": "test",
+                        "timestamp": datetime.utcnow().isoformat(),
+                        "value": 0.6,
+                        "metadata": {}
+                    }
+                ],
+                "context": {
+                    "domain": "security",
+                    "priority": "high",
+                    "timeframe": "realtime"
+                }
+            }
+    
+            # Run triage
+            triage_response = await client.post("/api/v1/triage/triage/request", json=triage_request)
+>           assert triage_response.status_code == 200, f"Triage failed: {triage_response.text}"
+E           AssertionError: Triage failed: {"detail":{"error":"Schema validation failed","message":"Schema validation failed for TriageRequest:\nField 'signals -> 1 -> signal_type': 'threat' is not one of ['market', 'technical', 'sentiment', 'regulatory', 'operational', 'security', 'financial', 'custom']","errors":["Field 'signals -> 1 -> signal_type': 'threat' is not one of ['market', 'technical', 'sentiment', 'regulatory', 'operational', 'security', 'financial', 'custom']"]}}
+E           assert 422 == 200
+E            +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests\test_e2e.py:185: AssertionError
+_______________________ test_elevenlabs_audio_endpoint ________________________
+
+    @pytest.mark.asyncio
+    async def test_elevenlabs_audio_endpoint():
+        """Test ElevenLabs endpoint returns playable audio or URL"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            # Create a test incident first
+            incident_data = {
+                "title": "Audio Test Incident",
+                "description": "Testing audio generation",
+                "type": "test",
+                "source": "audio_test",
+                "severity": "critical",
+                "status": "new"
+            }
+    
+            create_response = await client.post("/api/v1/incidents/", json=incident_data)
+            assert create_response.status_code == 201
+    
+            incident_id = create_response.json().get("incident_id") or create_response.json().get("_id")
+            print(f"\u2713 Created test incident: {incident_id}")
+    
+            # Generate audio
+            audio_response = await client.post(f"/api/v1/audio/generate/{incident_id}")
+    
+            # Should succeed or return rate limit (if recently tested)
+>           assert audio_response.status_code in [200, 429], f"Audio generation failed: {audio_response.text}"
+E           AssertionError: Audio generation failed: {"detail":"Incident not found"}
+E           assert 404 in [200, 429]
+E            +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_e2e.py:231: AssertionError
+---------------------------- Captured stdout call -----------------------------
+\u2713 Created test incident: inc_4dd7e6c0
+============================== warnings summary ===============================
+tests/test_e2e.py::test_create_and_retrieve_incident
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:63: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "title": f"E2E Test Incident {datetime.utcnow().timestamp()}",
+
+tests/test_e2e.py::test_websocket_real_time_events
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:111: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "title": f"WS Test Incident {datetime.utcnow().timestamp()}",
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:157: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "request_id": f"e2e_test_{int(datetime.utcnow().timestamp())}",
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:163: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:171: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_e2e.py::test_ready_endpoint_dependency_status - AssertionEr...
+FAILED tests/test_e2e.py::test_create_and_retrieve_incident - AssertionError:...
+FAILED tests/test_e2e.py::test_triage_endpoint_and_audit - AssertionError: Tr...
+FAILED tests/test_e2e.py::test_elevenlabs_audio_endpoint - AssertionError: Au...
+================== 4 failed, 3 passed, 5 warnings in 11.10s ===================
+pytest-xprocess reminder::Be sure to terminate the started process by running 'pytest --xkill' if you have not explicitly done so in your fixture with 'xprocess.getinfo(<process_name>).terminate()'.

@@ -70,7 +70,7 @@ export default function Topbar({
   ]
 
   return (
-    <header
+    <header 
       className="h-16 bg-panel border-b border-border flex items-center justify-between px-4 lg:px-6 fixed top-0 left-0 lg:left-64 right-0 z-30"
       role="banner"
     >

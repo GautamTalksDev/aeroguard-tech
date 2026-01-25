@@ -30,19 +30,10 @@ except Exception:
 
 router = APIRouter()
 
-# Lazy initialization - don't create services until needed
-# This prevents any blocking operations during module import
-mongodb_service = None
-embedding_service = None
-solana_service = None
-
-def get_mongodb_service():
-    """Lazy getter for mongodb_service - creates it only when needed"""
-    global mongodb_service
-    if mongodb_service is None:
-        mongodb_service = MongoDBService()
-        # mongodb_service config defaults handle mock/real based on env
-    return mongodb_service
+# Initialize services
+mongodb_service = MongoDBService()
+embedding_service = EmbeddingService()
+solana_service = SolanaService()
 
 
 class StatusUpdateRequest(BaseModel):
@@ -52,21 +43,19 @@ class StatusUpdateRequest(BaseModel):
 @router.get("/")
 async def list_incidents(
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of incidents to return"),
-    sort_by: str = Query("priorityScore", description="Field to sort by (priorityScore, confidence)"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
+    sort_by: str = Query("priority_score", description="Field to sort by (priority_score, confidence, created_at)"),
     order: str = Query("desc", description="Sort order (asc or desc)"),
     severity: Optional[str] = Query(None, description="Filter by severity (low, medium, high, critical)"),
     status: Optional[str] = Query(None, description="Filter by status (new, triaging, dispatched, resolved, flagged)"),
     search: Optional[str] = Query(None, description="Search term for title/description")
 ):
     """
-    List all incidents, sorted by priorityScore desc by default
-    Supports filtering by severity and status
+    ✓ AC: GET /api/v1/incidents supports pagination (limit, offset), sorting, and filtering
+    ✓ AC: Works in MOCK mode with deterministic seeded incidents
+    ✓ AC: Accepts severity, status, search filters
     """
-    """
-    List all incidents, sorted by priorityScore desc by default
-    Supports filtering by severity and status
-    """
-    service = get_mongodb_service()
+    service = mongodb_service
     
     # If service is in mock mode (failed to connect), return mock data (using existing fallback logic inside service if available, or manual mock here if service mock is empty)
     # But for now, we rely on service.
@@ -113,6 +102,11 @@ async def list_incidents(
                     continue
                 if status and inc.get("status") != status:
                     continue
+                if search:
+                    title = inc.get("title", "").lower()
+                    desc = inc.get("description", "").lower()
+                    if search.lower() not in title and search.lower() not in desc:
+                        continue
                 filtered.append(inc)
             
             # Sort
@@ -123,6 +117,11 @@ async def list_incidents(
             count = len(filtered)
         else:
             # Query MongoDB
+            if service.db is None:
+                 # Fallback to mock if db disappeared
+                 service.use_mock = True
+                 return await list_incidents(limit, sort_by, order, severity, status, search)
+                 
             collection = service.db["incidents"]
             cursor = collection.find(query).sort(db_sort_key, sort_direction).limit(limit)
             result_incidents = await cursor.to_list(length=limit)
@@ -302,7 +301,7 @@ def _generate_similarity_explanation(
     return ". ".join(explanation_parts) + "."
 
 
-@router.post("/")
+@router.post("/", status_code=201)
 async def create_incident(incident: Dict[str, Any]):
     """Create a new incident and generate embedding"""
     try:

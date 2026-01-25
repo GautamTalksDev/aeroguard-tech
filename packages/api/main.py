@@ -119,6 +119,31 @@ async def lifespan(app: FastAPI):
     except:
         pass
 
+async def _auto_seed_incidents_if_needed():
+    """Auto-seed incidents if the collection is empty (demo mode only)"""
+    try:
+        # Check if incidents collection is empty
+        incidents_count = len(mongodb_service._mock_data.get("incidents", []))
+        
+        # Also try real DB if connected
+        if not mongodb_service.use_mock and mongodb_service.db is not None:
+            try:
+                incidents_count = await mongodb_service.db["incidents"].count_documents({})
+            except:
+                pass
+        
+        if incidents_count == 0:
+            print("[*] Incidents collection is empty - auto-seeding...")
+            # Import seed data and insert
+            from routers.seed import SEED_INCIDENTS
+            
+            # Use the service method which handles both mock and real modes
+            for incident_data in SEED_INCIDENTS:
+                await mongodb_service.insert_incident(incident_data)
+            
+            print(f"[*] Seeded {len(SEED_INCIDENTS)} incidents")
+    except Exception as e:
+        print(f"[WARN] Auto-seed failed: {e}")
 
 app = FastAPI(
     title="AeroGuard API",
@@ -166,10 +191,18 @@ async def root():
         "name": "AeroGuard API",
         "version": "1.0.0",
         "status": "production",
+        "features": [
+            "ai_triage",
+            "real_time_updates",
+            "blockchain_audit",
+            "vector_search",
+            "audio_alerts"
+        ]
     }
 
 
 @app.get("/ready")
+@app.get("/api/v1/ready")
 async def readiness_check():
     """
     System Status Check (Production)
@@ -206,12 +239,21 @@ async def readiness_check():
     }
 
 
+@app.get("/api/v1/health")
 @app.get("/health")
 async def health():
     """Simple Liveness Probe"""
-    return {"status": "alive"}
+    return {
+        "status": "alive",
+        "services": {
+            "mongodb": not config.USE_MOCK_MONGODB,
+            "gemini": not config.USE_MOCK_GEMINI,
+            "solana": not config.USE_MOCK_SOLANA
+        }
+    }
 
 
+@app.get("/api/v1/health/db")
 @app.get("/health/db")
 async def database_health():
     """Database health endpoint showing collections and indexes"""

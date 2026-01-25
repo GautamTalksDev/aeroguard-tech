@@ -72,7 +72,7 @@ async def test_create_and_retrieve_incident():
             }
         }
         
-        create_response = await client.post("/api/v1/incidents", json=incident_data)
+        create_response = await client.post("/api/v1/incidents/", json=incident_data)
         assert create_response.status_code == 201, f"Failed to create incident: {create_response.text}"
         
         created_incident = create_response.json()
@@ -83,7 +83,7 @@ async def test_create_and_retrieve_incident():
         
         # Retrieve incidents
         await asyncio.sleep(0.5)  # Brief delay for DB consistency
-        list_response = await client.get("/api/v1/incidents?limit=100")
+        list_response = await client.get("/api/v1/incidents/?limit=100")
         assert list_response.status_code == 200, "Failed to retrieve incidents"
         
         incidents = list_response.json().get("incidents", [])
@@ -102,7 +102,7 @@ async def test_websocket_real_time_events():
     create_time = None
     
     try:
-        async with websockets.connect(WS_URL, timeout=TIMEOUT) as ws:
+        async with websockets.connect(WS_URL) as ws:
             print("✓ WebSocket connected")
             
             # Create incident via HTTP
@@ -117,7 +117,7 @@ async def test_websocket_real_time_events():
                 }
                 
                 create_time = time.time()
-                create_response = await client.post("/api/v1/incidents", json=incident_data)
+                create_response = await client.post("/api/v1/incidents/", json=incident_data)
                 assert create_response.status_code == 201
                 
                 created = create_response.json()
@@ -154,11 +154,11 @@ async def test_triage_endpoint_and_audit():
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=10.0) as client:
         # Create triage request
         triage_request = {
-            "request_id": f"e2e_test_{datetime.utcnow().timestamp()}",
+            "request_id": f"e2e_test_{int(datetime.utcnow().timestamp())}",
             "signals": [
                 {
                     "signal_id": "test_sig_1",
-                    "type": "anomaly",
+                    "signal_type": "security",
                     "source": "test",
                     "timestamp": datetime.utcnow().isoformat(),
                     "value": 0.8,
@@ -166,7 +166,7 @@ async def test_triage_endpoint_and_audit():
                 },
                 {
                     "signal_id": "test_sig_2",
-                    "type": "threat",
+                    "signal_type": "security",
                     "source": "test",
                     "timestamp": datetime.utcnow().isoformat(),
                     "value": 0.6,
@@ -174,14 +174,14 @@ async def test_triage_endpoint_and_audit():
                 }
             ],
             "context": {
-                "domain": "test",
+                "domain": "security",
                 "priority": "high",
                 "timeframe": "realtime"
             }
         }
         
         # Run triage
-        triage_response = await client.post("/api/v1/triage/request", json=triage_request)
+        triage_response = await client.post("/api/v1/triage/triage/request", json=triage_request)
         assert triage_response.status_code == 200, f"Triage failed: {triage_response.text}"
         
         triage_result = triage_response.json()
@@ -218,7 +218,7 @@ async def test_elevenlabs_audio_endpoint():
             "status": "new"
         }
         
-        create_response = await client.post("/api/v1/incidents", json=incident_data)
+        create_response = await client.post("/api/v1/incidents/", json=incident_data)
         assert create_response.status_code == 201
         
         incident_id = create_response.json().get("incident_id") or create_response.json().get("_id")

@@ -6,6 +6,7 @@ import { Incident } from '@/types/soc'
 import { normalizeIncident } from '@/utils/incidentNormalizer'
 import { seedIncidents } from '@/data/seedIncidents'
 import { fetchIncidents } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -16,10 +17,6 @@ import { Button } from '@/components/ui/button'
 import IncidentQueue from './IncidentQueue'
 import IncidentDetail from './IncidentDetail'
 import ExplainActionsPanel from './ExplainActionsPanel'
-import MapView from '../map/MapView'
-import { toast } from 'sonner'
-import axios from 'axios'
-import { cn } from '@/lib/utils'
 
 export default function SOCDashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -53,10 +50,10 @@ export default function SOCDashboard() {
           if (!hasTriedAutoSeed && mode === 'live') {
             setHasTriedAutoSeed(true)
             try {
-              const seedResponse = await fetch('/api/v1/seed/incidents', { method: 'POST' })
+              const seedResponse = await fetch('http://localhost:8000/api/v1/seed/incidents', { method: 'POST' })
               if (seedResponse.ok) {
                 // Wait a moment for seeding to complete, then refetch
-                await new Promise(resolve => setTimeout(resolve, 1000))
+                await new Promise(resolve => setTimeout(resolve, 1500))
                 const newData = await fetchIncidents({
                   limit: 100,
                   sortBy: 'priority_score',
@@ -69,7 +66,7 @@ export default function SOCDashboard() {
                 }
               }
             } catch (seedError) {
-              // Silent error handling
+              console.warn('[DEBUG] Auto-seed request failed:', seedError)
             }
           }
           // Still empty after seeding attempt, use fallback
@@ -79,6 +76,7 @@ export default function SOCDashboard() {
         }
       } catch (error: any) {
         // API failed, use fallback
+        console.error('[DEBUG] fetchIncidents error:', error.message || error)
         setApiFallback(true)
         setApiErrorState('offline')
         return { incidents: seedIncidents }
@@ -105,7 +103,7 @@ export default function SOCDashboard() {
       if (mode === 'live' && !apiFallback) {
         refetch()
       }
-
+      
       // Track new incidents for "New" indicator
       if (lastMessage.event_type === 'incident_created' && lastMessage.incident_id) {
         setNewIncidentIds(prev => new Set(prev).add(lastMessage.incident_id!))
@@ -122,10 +120,10 @@ export default function SOCDashboard() {
   }, [lastMessage, mode, apiFallback, refetch])
 
   // Determine which incidents to use and normalize them
-  const rawIncidents = mode === 'seed'
-    ? seedIncidents
+  const rawIncidents = mode === 'seed' 
+    ? seedIncidents 
     : (apiData?.incidents || (apiFallback ? seedIncidents : []))
-
+  
   const incidents: Incident[] = rawIncidents.map(normalizeIncident)
   const loading = mode === 'live' ? apiLoading : false
 
@@ -136,11 +134,6 @@ export default function SOCDashboard() {
     if (incidentId) {
       setSearchParams({ incidentId })
     }
-    // Toast notification for selection
-    toast.info(`Selected: ${incident.title}`, {
-      description: `Priority: ${Math.round((incident.priorityScore || 0) * 100)}% | Severity: ${incident.severity}`,
-      duration: 2000
-    })
   }
 
   // Sync selected incident from URL on mount
@@ -185,7 +178,7 @@ export default function SOCDashboard() {
             <AlertTriangle className="w-4 h-4" />
             <span>
               {apiErrorState === 'offline'
-                ? 'API offline — using seeded incidents'
+                ? 'API offline — using seeded incidents' 
                 : 'API returned no incidents — click "Seed Incidents" to populate'}
             </span>
           </div>
@@ -234,13 +227,13 @@ export default function SOCDashboard() {
             <AlertTriangle className="w-4 h-4" />
             <span>WebSocket connection failed after 5 attempts. Real-time updates disabled.</span>
           </div>
-          <button
+            <button
             onClick={() => window.location.reload()}
             className="bg-white/25 border border-white/40 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all hover:bg-white/30"
           >
             Reload Page
-          </button>
-        </div>
+            </button>
+          </div>
       )}
 
       {/* Manual Refresh Button */}
@@ -255,9 +248,7 @@ export default function SOCDashboard() {
           variant="outline"
           size="sm"
           onClick={async () => {
-            toast.info('Refreshing incidents...', { duration: 1500 })
             await refetch()
-            toast.success('Incidents refreshed', { duration: 2000 })
           }}
           disabled={apiLoading}
           className="gap-2"
@@ -268,84 +259,41 @@ export default function SOCDashboard() {
         </Button>
       </div>
 
-
-      {/* Tabs for Queue and Map Views */}
-      <Tabs defaultValue="queue" className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="mx-4 mt-2 w-fit">
-          <TabsTrigger value="queue">Queue View</TabsTrigger>
-          <TabsTrigger value="map">Map View</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="queue" className="flex-1 flex flex-col lg:grid lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,360px)] gap-0 overflow-hidden mt-0">
-          {/* Panel 1: Incident Queue */}
-          <div className="border-r border-border overflow-hidden flex flex-col">
-            <IncidentQueue
-              incidents={incidents}
-              selectedIncidentId={selectedIncident?.id || selectedIncident?.incident_id || null}
-              onSelectIncident={handleSelectIncident}
-              loading={loading}
-              newIncidentIds={newIncidentIds}
-            />
-          </div>
-
-          {/* Panel 2: Incident Detail */}
-          <div className="border-r border-border overflow-hidden flex flex-col">
-            <IncidentDetail
-              ref={incidentDetailRef}
-              incident={selectedIncident}
-              onIncidentUpdate={handleIncidentUpdate}
-              useLiveAPI={mode === 'live' && !apiFallback}
-              loading={loading}
-              onTimelineUpdate={handleTimelineUpdate}
-            />
-          </div>
-
-          {/* Panel 3: Explain + Actions */}
-          <div className="overflow-hidden flex flex-col">
-            <ExplainActionsPanel
-              incident={selectedIncident}
-              useLiveAPI={mode === 'live' && !apiFallback}
-              loading={loading}
-              onTimelineUpdate={handleTimelineUpdate}
-            />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="map" className="flex-1 overflow-hidden mt-0">
-          <MapView
-            incidents={incidents.map(inc => ({
-              incident_id: inc.id || inc.incident_id,
-              title: inc.title,
-              severity: inc.severity,
-              status: inc.status,
-              priority_score: inc.priorityScore,
-              location: inc.location
-            }))}
-            onIncidentClick={handleSelectIncident}
-            onCreateIncident={async (lat, lng) => {
-              try {
-                toast.info('Creating incident at selected location...')
-                const response = await axios.post('/api/v1/incidents', {
-                  title: `New Incident at ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-                  description: 'Incident created from map',
-                  type: 'manual',
-                  source: 'map_tool',
-                  severity: 'medium',
-                  status: 'new',
-                  location: {
-                    latitude: lat,
-                    longitude: lng
-                  }
-                })
-                toast.success('Incident created successfully')
-                await refetch()
-              } catch (error: any) {
-                toast.error(`Failed to create incident: ${error.message}`)
-              }
-            }}
+      {/* Three Panel Layout - Responsive */}
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,360px)] gap-0 overflow-hidden">
+        {/* Panel 1: Incident Queue */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentQueue
+          incidents={incidents}
+            selectedIncidentId={selectedIncident?.id || selectedIncident?.incident_id || null}
+            onSelectIncident={handleSelectIncident}
+          loading={loading}
+            newIncidentIds={newIncidentIds}
           />
-        </TabsContent>
-      </Tabs>
+        </div>
+
+        {/* Panel 2: Incident Detail */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentDetail
+            ref={incidentDetailRef}
+          incident={selectedIncident}
+            onIncidentUpdate={handleIncidentUpdate}
+          useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+        />
+      </div>
+
+        {/* Panel 3: Explain + Actions */}
+        <div className="overflow-hidden flex flex-col">
+          <ExplainActionsPanel
+            incident={selectedIncident}
+            useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+          />
+        </div>
+      </div>
     </div>
   )
 }
