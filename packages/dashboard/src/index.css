@@ -1,9 +1,9 @@
+/* Leaflet CSS - imported once globally */
+@import 'leaflet/dist/leaflet.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Leaflet CSS - imported once globally */
-@import 'leaflet/dist/leaflet.css';
 
 @layer base {
   :root {
@@ -138,6 +138,7 @@
 }
 
 @layer utilities {
+
   /* Custom utility classes */
   .text-balance {
     text-wrap: balance;
@@ -149,6 +150,7 @@
       opacity: 0;
       transform: translateY(4px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -160,6 +162,7 @@
       opacity: 0;
       transform: translateX(-8px);
     }
+
     to {
       opacity: 1;
       transform: translateX(0);

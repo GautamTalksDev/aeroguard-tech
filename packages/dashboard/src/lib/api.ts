@@ -3,7 +3,7 @@ import { Incident, IncidentStatus, DecisionBundle, DecisionLogEntry } from '../t
 
 // Use environment variable for API base URL, fallback to port 8000
 // Explicitly use port 8000 to match backend server (not 3000)
-const API_BASE = import.meta.env.VITE_API_BASE_URL 
+const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? `${import.meta.env.VITE_API_BASE_URL}/api/v1`
   : 'http://localhost:8000/api/v1' // Explicitly use port 8000 as fallback
 
@@ -21,6 +21,7 @@ export interface FetchIncidentsParams {
   order?: 'asc' | 'desc'
   severity?: 'low' | 'medium' | 'high' | 'critical'
   status?: IncidentStatus
+  search?: string
 }
 
 export interface FetchIncidentsResponse {
@@ -45,7 +46,8 @@ export async function fetchIncidents(
     sortBy = 'priority_score',
     order = 'desc',
     severity,
-    status
+    status,
+    search
   } = params
 
   const queryParams = new URLSearchParams({
@@ -62,11 +64,15 @@ export async function fetchIncidents(
     queryParams.append('status', status)
   }
 
+  if (search) {
+    queryParams.append('search', search)
+  }
+
   try {
     // Ensure we use the correct URL (with trailing slash to avoid redirect)
     const url = `${API_BASE}/incidents/?${queryParams.toString()}`
     console.log('[API] Fetching incidents from:', url)
-    
+
     const response = await axios.get<FetchIncidentsResponse>(
       url,
       {

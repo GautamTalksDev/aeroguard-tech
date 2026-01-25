@@ -14,67 +14,47 @@ class MongoDBService:
     def __init__(self):
         self.uri = os.getenv("MONGODB_URI", "")
         self.db_name = os.getenv("MONGODB_DB", "aeroguard")
-        # Force mock mode if no URI or explicitly set
-        use_mock_env = os.getenv("USE_MOCK_MONGODB", "").lower()
-        # Default to mock mode for safety - can be changed later if connection succeeds
-        self.use_mock = use_mock_env == "true" or (not self.uri and use_mock_env != "false") or use_mock_env == ""
+        
+        # PRODUCTION MODE: Force real connection
+        self.use_mock = False
         
         self.client: Optional[AsyncIOMotorClient] = None
         self.db: Optional[AsyncIOMotorDatabase] = None
         
-        # Mock data storage
-        self._mock_data = {
-            "decisions": [],
-            "signals": [],
-            "signals_ts": [],
-            "time_series": [],
-            "vector_embeddings": {},
-            "audit": [],
-            "incidents": [],
-            "decision_log": []
-        }
+        # Mock data storage (Disabled/Empty)
+        self._mock_data = {}
     
     async def connect(self):
         """Connect to MongoDB Atlas with optimized settings"""
-        if self.use_mock:
-            return
-        
-        try:
-            # Optimized connection settings for MongoDB Atlas
-            self.client = AsyncIOMotorClient(
-                self.uri,
-                serverSelectionTimeoutMS=30000,  # 30 seconds for Atlas (can be slow)
-                connectTimeoutMS=20000,  # 20 seconds to connect
-                socketTimeoutMS=30000,  # 30 seconds for operations
-                maxPoolSize=50,  # Connection pool
-                minPoolSize=10,
-                maxIdleTimeMS=45000,
-                retryWrites=True,
-                retryReads=True
-            )
-            # Try to ping with reasonable timeout for Atlas
-            await asyncio.wait_for(
-                self.client.admin.command('ping'),
-                timeout=30.0  # 30 seconds for Atlas connection
-            )
-            self.db = self.client[self.db_name]
-            print("✅ MongoDB Atlas connected successfully")
-        except asyncio.TimeoutError:
-            print("⚠️ MongoDB Atlas connection timeout (30s) - check network/firewall")
-            # Don't force mock mode - let user decide
-            raise
-        except Exception as e:
-            error_msg = str(e)[:200]
-            print(f"❌ MongoDB Atlas connection error: {type(e).__name__}: {error_msg}")
-            # Don't force mock mode - let user decide
-            raise
+        # Optimized connection settings - FAIL FAST
+        self.client = AsyncIOMotorClient(
+            self.uri,
+            serverSelectionTimeoutMS=5000,  # 5 seconds max for selection
+            connectTimeoutMS=5000,      # 5 seconds max for connection
+            socketTimeoutMS=5000,       # 5 seconds max for socket
+            maxPoolSize=50,
+            minPoolSize=1,              # Don't force min pool creation on startup
+            maxIdleTimeMS=45000,
+            retryWrites=True,
+            retryReads=True,
+            uuidRepresentation='standard'
+        )
+        # Try to ping with strict timeout - Raise exception if fails
+        await asyncio.wait_for(
+            self.client.admin.command('ping'),
+            timeout=5.0
+        )
+        self.db = self.client[self.db_name]
+        print("✅ MongoDB Atlas connected successfully")
     
     async def disconnect(self):
         """Disconnect from MongoDB"""
         if self.client:
             self.client.close()
+            self.client = None
     
     async def health_check(self) -> Dict[str, Any]:
+        """Health check that never hangs"""
         if self.use_mock:
             return {"status": "mock", "available": True}
         
@@ -82,10 +62,10 @@ class MongoDBService:
             return {"status": "not_connected", "available": False}
         
         try:
-            # Add timeout to health check
+            # Strict 2s timeout for health check
             await asyncio.wait_for(
                 self.client.admin.command('ping'),
-                timeout=5.0
+                timeout=2.0
             )
             return {"status": "connected", "available": True}
         except asyncio.TimeoutError:

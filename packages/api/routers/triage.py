@@ -4,6 +4,7 @@ Triage API Endpoints with strict schema validation
 from fastapi import APIRouter, HTTPException, Body
 from typing import Dict, Any
 from pydantic import BaseModel
+from datetime import datetime
 
 from services.gemini_service import GeminiService
 from services.mongodb_service import MongoDBService
@@ -21,10 +22,13 @@ from schemas.validator import (
 )
 from schemas.schemas import EXAMPLE_REGISTRY
 
+from services.audit_service import AuditService
+
 router = APIRouter()
 
 gemini_service = GeminiService()
 mongodb_service = MongoDBService()
+audit_service = AuditService(mongodb_service)
 explainability_service = ExplainabilityService()
 triage_agent = TriageAgent()
 badge_service = BadgeService()
@@ -43,36 +47,19 @@ async def ingest_signal(signal: Dict[str, Any] = Body(...)):
         signal_id = await mongodb_service.insert_signal(signal)
         
         # Create audit record
-        audit_record = {
-            "audit_id": f"audit_{signal['signal_id']}",
-            "timestamp": signal["timestamp"],
-            "action_type": "signal_ingest",
-            "actor": {
-                "actor_id": signal.get("source", "unknown"),
-                "actor_type": "external"
-            },
-            "solana_transaction": {
-                "tx_signature": f"mock_tx_{signal_id}",
-                "status": "mock",
-                "block_time": 0
-            },
-            "badge_requirement": {
-                "required": False,
-                "badge_type": "custom",
-                "criteria": {}
-            },
-            "metadata": {
-                "request_id": signal["signal_id"],
+        # Create audit record
+        await audit_service.log_action(
+            action_type="signal_ingest",
+            actor={"actor_id": signal.get("source", "unknown"), "actor_type": "external", "role": "system"},
+            description=f"Signal ingested from {signal.get('source')} (Type: {signal.get('type')})",
+            resource_id=signal_id,
+            resource_type="signal",
+            metadata={
+                "signal_type": signal.get("type"),
                 "ip_address": "0.0.0.0"
             }
-        }
+        )
         
-        # Validate audit record
-        try:
-            validate_audit_record(audit_record)
-        except SchemaValidationError:
-            # If audit validation fails, still store signal but log error
-            pass
         
         return {
             "status": "success",
@@ -116,6 +103,62 @@ async def triage_request(request: Dict[str, Any] = Body(...)):
                 # Function calls are logged/stored but not executed automatically
                 # They can be processed by separate endpoints if needed
                 pass
+        
+        # PERSISTENCE: Save result as a new incident
+        # Extract priority/severity from response
+        confidence = triage_response.get("confidence", 0.5)
+        conflict = triage_response.get("conflict_score", 0)
+        priority_score = int(confidence * 100)
+        
+        severity = "medium"
+        if priority_score > 80: severity = "critical"
+        elif priority_score > 60: severity = "high"
+        elif priority_score < 30: severity = "low"
+        
+        # Hypotheses as explanation
+        hypotheses = triage_response.get("hypotheses", [])
+        primary_hypothesis = hypotheses[0] if hypotheses else {}
+        title = primary_hypothesis.get("description", "Triaged Incident")
+        if len(title) > 100: title = title[:97] + "..."
+        
+        incident_data = {
+            "title": title,
+            "description": primary_hypothesis.get("reasoning", "No detailed reasoning provided."),
+            "type": "triage_result",
+            "source": "triage_agent",
+            "priority_score": priority_score,
+            "confidence": confidence,
+            "conflict_score": conflict,
+            "severity": severity,
+            "status": "new",
+            "hypotheses": hypotheses,
+            "missing_evidence": triage_response.get("missing_evidence", []),
+            "analysis_metadata": triage_response.get("analysis_metadata", {}),
+            "created_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.utcnow().isoformat(),
+            "embedding_text": f"{title} {primary_hypothesis.get('reasoning', '')}"
+        }
+        
+        # Insert incident - this will trigger ChangeStreamService -> WebSocket broadcast
+        incident_id = await mongodb_service.insert_incident(incident_data)
+        triage_response["incident_id"] = incident_id
+        
+        # Log Triage Run
+        await audit_service.log_action(
+            action_type="triage_run",
+            actor={"actor_id": "triage_agent", "actor_type": "system", "role": "agent"},
+            description=f"Triage Analysis completed for {len(hypotheses)} hypotheses. Priority: {priority_score}",
+            resource_id=incident_id,
+            resource_type="incident",
+            metadata={
+                "request_id": request.get("request_id"),
+                "models_used": ["gemini-pro"],
+                "confidence": confidence,
+                "conflict_score": conflict
+            }
+        )
+        
+        return triage_response
         
         return triage_response
         

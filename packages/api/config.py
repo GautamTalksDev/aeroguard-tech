@@ -31,14 +31,14 @@ class Config:
     # AI Services
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-pro")
-    USE_MOCK_GEMINI: bool = os.getenv("USE_MOCK_GEMINI", "true").lower() == "true"
+    USE_MOCK_GEMINI: bool = os.getenv("USE_MOCK_GEMINI", "false").lower() == "true"
     
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
     OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet")
-    USE_MOCK_OPENROUTER: bool = os.getenv("USE_MOCK_OPENROUTER", "true").lower() == "true"
+    USE_MOCK_OPENROUTER: bool = os.getenv("USE_MOCK_OPENROUTER", "false").lower() == "true"
     
     ELEVENLABS_API_KEY: str = os.getenv("ELEVENLABS_API_KEY", "")
-    USE_MOCK_ELEVENLABS: bool = os.getenv("USE_MOCK_ELEVENLABS", "true").lower() == "true"
+    USE_MOCK_ELEVENLABS: bool = os.getenv("USE_MOCK_ELEVENLABS", "false").lower() == "true"
     
     # Database
     MONGODB_URI: str = os.getenv("MONGODB_URI", "")
@@ -48,16 +48,29 @@ class Config:
     # Solana
     SOLANA_RPC_URL: str = os.getenv("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
     SOLANA_NETWORK: str = os.getenv("SOLANA_NETWORK", "mainnet-beta")
-    USE_MOCK_SOLANA: bool = os.getenv("USE_MOCK_SOLANA", "true").lower() == "true"
-    SOLANA_MOCK: bool = os.getenv("SOLANA_MOCK", "true").lower() == "true"
+    USE_MOCK_SOLANA: bool = os.getenv("USE_MOCK_SOLANA", "false").lower() == "true"
+    SOLANA_MOCK: bool = os.getenv("SOLANA_MOCK", "false").lower() == "true"
     SOLANA_WALLET_SECRET: Optional[str] = os.getenv("SOLANA_WALLET_SECRET", None)
     
     # Server
     CORS_ORIGINS: List[str] = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000").split(",")
     
     # Feature Flags
-    USE_REAL_EMBEDDINGS: bool = os.getenv("USE_REAL_EMBEDDINGS", "false").lower() == "true"
+    USE_REAL_EMBEDDINGS: bool = os.getenv("USE_REAL_EMBEDDINGS", "true").lower() == "true"
     EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+    
+    # Mode Configuration
+    MODE: str = os.getenv("MODE", "DEMO")  # DEMO or PROD_REALTIME
+    
+    @classmethod
+    def is_prod_realtime(cls) -> bool:
+        """Check if running in production real-time mode"""
+        return cls.MODE == "PROD_REALTIME"
+    
+    @classmethod
+    def is_demo_mode(cls) -> bool:
+        """Check if running in demo mode"""
+        return cls.MODE == "DEMO"
     
     @classmethod
     def validate(cls, strict: bool = False) -> List[str]:
@@ -120,6 +133,26 @@ class Config:
         # Validate CORS
         if not cls.CORS_ORIGINS:
             issues.append("WARNING: CORS_ORIGINS is empty - API may reject all requests")
+        
+        # PROD_REALTIME mode enforcement
+        if cls.is_prod_realtime():
+            # In PROD_REALTIME, all services must be real (no mocks)
+            if cls.USE_MOCK_GEMINI:
+                issues.append("ERROR: MODE=PROD_REALTIME requires USE_MOCK_GEMINI=false")
+            if cls.USE_MOCK_MONGODB:
+                issues.append("ERROR: MODE=PROD_REALTIME requires USE_MOCK_MONGODB=false")
+            if cls.USE_MOCK_ELEVENLABS:
+                issues.append("ERROR: MODE=PROD_REALTIME requires USE_MOCK_ELEVENLABS=false")
+            if cls.USE_MOCK_SOLANA:
+                issues.append("ERROR: MODE=PROD_REALTIME requires USE_MOCK_SOLANA=false")
+            
+            # All API keys must be present
+            if not cls.GEMINI_API_KEY:
+                issues.append("ERROR: MODE=PROD_REALTIME requires GEMINI_API_KEY")
+            if not cls.MONGODB_URI:
+                issues.append("ERROR: MODE=PROD_REALTIME requires MONGODB_URI")
+            if not cls.ELEVENLABS_API_KEY:
+                issues.append("ERROR: MODE=PROD_REALTIME requires ELEVENLABS_API_KEY")
         
         return issues
     

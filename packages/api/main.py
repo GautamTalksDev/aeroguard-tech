@@ -12,8 +12,28 @@ import sys
 from config import config, ConfigError
 
 try:
-    # Validate configuration (non-strict mode - warnings only)
-    config.validate_and_raise(strict=False)
+    # Validate configuration
+    # In PROD_REALTIME mode, this will fail if any dependencies are missing
+    # In DEMO mode, warnings are shown but server continues
+    strict_mode = config.is_prod_realtime()
+    config.validate_and_raise(strict=strict_mode)
+    
+    # Print mode information
+    if config.is_prod_realtime():
+        print("=" * 60)
+        print("PRODUCTION REAL-TIME MODE")
+        print("=" * 60)
+        print("All dependencies validated. Running in production mode.")
+        print("Mock services are DISABLED.")
+        print("=" * 60)
+    else:
+        print("=" * 60)
+        print("DEMO MODE")
+        print("=" * 60)
+        print("Running in demo mode. Mock services may be enabled.")
+        print("Set MODE=PROD_REALTIME in .env for production.")
+        print("=" * 60)
+        
 except ConfigError as e:
     print("=" * 60)
     print("CONFIGURATION ERROR")
@@ -22,10 +42,10 @@ except ConfigError as e:
     print("\nTo fix:")
     print("1. Copy packages/api/.env.example to packages/api/.env")
     print("2. Fill in your API keys and configuration")
-    print("3. See packages/api/.env.example for details")
+    print("3. Set MODE=DEMO for development or MODE=PROD_REALTIME for production")
+    print("4. See packages/api/.env.example for details")
     print("=" * 60)
-    # Don't exit in non-strict mode, just warn
-    # sys.exit(1)
+    sys.exit(1)
 
 from services.gemini_service import GeminiService
 from services.mongodb_service import MongoDBService
@@ -33,9 +53,11 @@ from services.solana_service import SolanaService
 from services.explainability_service import ExplainabilityService
 from services.change_stream_service import ChangeStreamService
 from services.embedding_service import EmbeddingService
-from routers import decisions, signals, whatif, solana_badges, solana_transfer_hook, triage, incidents, websocket, auth, blink, analyst, audit, seed, decision_bundles, ingest
+from routers import decisions, signals, whatif, solana_badges, solana_transfer_hook, triage, incidents, websocket, auth, blink, analyst, audit, seed, decision_bundles, ingest, settings, audio, debug
 from routers.seed import SEED_INCIDENTS
 from datetime import datetime
+
+from middleware.request_id import RequestIdMiddleware
 
 # Initialize services
 gemini_service = GeminiService()
@@ -49,199 +71,44 @@ embedding_service = EmbeddingService()
 websocket.set_change_stream_service(change_stream_service)
 
 
-async def _auto_seed_incidents_if_needed():
-    """Auto-seed incidents if incidents list is empty (works in both mock and real MongoDB)"""
-    # Check if incidents exist
-    if mongodb_service.use_mock:
-        incidents = mongodb_service._mock_data.get("incidents", [])
-        if len(incidents) > 0:
-            return  # Already has incidents, don't seed
-    else:
-        # Check real MongoDB
-        if mongodb_service.db is None:
-            # DB not available, use mock mode for seeding
-            mongodb_service.use_mock = True
-        else:
-            try:
-                import asyncio
-                collection = mongodb_service.db["incidents"]
-                count = await asyncio.wait_for(
-                    collection.count_documents({}),
-                    timeout=2.0
-                )
-                if count > 0:
-                    print(f"Found {count} existing incidents in MongoDB, skipping seed")
-                    return
-            except Exception as e:
-                print(f"Error checking MongoDB for existing incidents: {e}")
-                # Fall back to mock mode for seeding
-                mongodb_service.use_mock = True
-    
-    print("Auto-seeding incidents...")
-    try:
-        seeded_count = 0
-        for incident_data in SEED_INCIDENTS:
-            incident_id = incident_data["incident_id"]
-            
-            # Check if incident already exists (skip if it does)
-            if not mongodb_service.use_mock and mongodb_service.db is not None:
-                try:
-                    import asyncio
-                    collection = mongodb_service.db["incidents"]
-                    existing = await asyncio.wait_for(
-                        collection.find_one({"incident_id": incident_id}),
-                        timeout=1.0
-                    )
-                    if existing:
-                        print(f"Incident {incident_id} already exists, skipping")
-                        continue
-                except Exception:
-                    pass  # Continue to insert if check fails
-            
-            signals = incident_data["signals"]
-            
-            # Insert signals
-            signal_ids = []
-            for signal in signals:
-                try:
-                    signal_id = await mongodb_service.insert_signal(signal)
-                    signal_ids.append(signal_id)
-                except Exception as e:
-                    print(f"Failed to insert signal {signal['signal_id']}: {e}")
-            
-            # Create incident
-            incident = {
-                "incident_id": incident_id,
-                "title": incident_data["title"],
-                "description": incident_data["description"],
-                "priority_score": incident_data["priority_score"],
-                "conflict_score": incident_data["conflict_score"],
-                "confidence": incident_data["confidence"],
-                "created_at": datetime.utcnow().isoformat(),
-                "updated_at": datetime.utcnow().isoformat(),
-                "status": "new",
-                "severity": incident_data.get("severity", "medium"),
-                "signals": signal_ids,
-                "missing_evidence": incident_data.get("missing_evidence", [])
-            }
-            
-            # Generate embedding
-            hypotheses_text = f"Incident: {incident_data['title']}. Description: {incident_data['description']}. Signals: {', '.join([s['signal_id'] for s in signals[:5]])}"
-            embedding = await embedding_service.generate_embedding(hypotheses_text)
-            
-            incident["embedding"] = embedding
-            incident["embedding_text"] = hypotheses_text
-            
-            # Insert incident
-            try:
-                await mongodb_service.insert_incident(incident)
-                seeded_count += 1
-                print(f"✓ Seeded incident: {incident_id}")
-            except Exception as e:
-                print(f"Failed to insert incident {incident_id}: {e}")
-        
-        print(f"Auto-seeded {seeded_count} incidents")
-    except Exception as e:
-        print(f"Error during auto-seeding: {e}")
-        import traceback
-        traceback.print_exc()
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup and shutdown lifecycle - fast startup, background initialization"""
+    """Startup and shutdown lifecycle - strictly production"""
     import asyncio
     
-    # Start server immediately - don't wait for anything
-    print("[*] Starting API server...")
+    # Start server immediately
+    print("[*] Starting API server (PRODUCTION MODE)...")
     
-    # Set mock mode immediately (no await - instant)
-    mongo_uri = config.MONGODB_URI
-    use_mock_env = config.USE_MOCK_MONGODB
-    
-    # Set mock mode immediately so server can start accepting requests
-    mongodb_service.use_mock = True
-    change_stream_service.use_polling = True
-    change_stream_service.watching = True
-    
-    # Also set mongo_connection to mock mode to keep both systems in sync
-    from src.db.mongo import mongo_connection
-    mongo_connection.use_mock = True
-    
-    print(f"[OK] API server ready (MongoDB: MOCK, initializing in background...)")
-    
-    # Background task to initialize collections (non-blocking)
-    async def background_init():
+    # Background task to connect to MongoDB (non-blocking but critical)
+    async def background_connect():
+        print("[*] Background: Attempting to connect to MongoDB...")
         try:
-            await asyncio.wait_for(
-                mongodb_service.initialize_collections(),
-                timeout=2.0
-            )
-        except Exception as e:
-            print(f"[WARN] Background init error: {type(e).__name__}")
-    
-    # Background task to connect to MongoDB (non-blocking)
-    async def background_mongo_connect():
-        if use_mock_env or not mongo_uri:
-            return  # Already in mock mode
-        
-        try:
-            print("[*] Background: Connecting to MongoDB Atlas...")
-            await asyncio.wait_for(
-                mongodb_service.connect(),
-                timeout=10.0
-            )
+            await mongodb_service.connect()
             
-            # Verify db is actually set before switching modes
-            if mongodb_service.db is not None:
-                mongodb_service.use_mock = False
-                print("[OK] Background: MongoDB connected, switching to real mode")
+            # Connected successfully
+            await mongodb_service.initialize_collections()
+            
+            # Start change stream
+            try:
+                await change_stream_service.start_watching()
+            except Exception as e:
+                print(f"[WARN] Change stream failed: {e}")
+                change_stream_service.use_polling = True
+            
+            # Seed if needed
+            await _auto_seed_incidents_if_needed()
                 
-                # Initialize collections
-                try:
-                    await asyncio.wait_for(
-                        mongodb_service.initialize_collections(),
-                        timeout=5.0
-                    )
-                except Exception as e:
-                    print(f"[WARN] Background: Collection init error: {type(e).__name__}")
-                    mongodb_service.use_mock = True
-                
-                # Start change stream only if we're in real mode
-                if not mongodb_service.use_mock:
-                    try:
-                        await asyncio.wait_for(
-                            change_stream_service.start_watching(),
-                            timeout=2.0
-                        )
-                    except Exception as e:
-                        print(f"[WARN] Background: Change stream error: {type(e).__name__}")
-                        change_stream_service.use_polling = True
-            else:
-                print("[WARN] Background: MongoDB connection succeeded but db is None, staying in mock mode")
-        except asyncio.TimeoutError:
-            print("[WARN] Background: MongoDB connection timeout, staying in mock mode")
         except Exception as e:
-            print(f"[WARN] Background: MongoDB connection failed: {type(e).__name__}: {str(e)[:100]}")
+            print(f"[FATAL] Background connection fatal error: {e}")
+            # we do NOT fallback to mock. 
+            # The service will remain in disconnected state and /ready will return false.
+
+    # Start background task
+    asyncio.create_task(background_connect())
     
-    # Start all background tasks (non-blocking)
-    asyncio.create_task(background_init())
-    asyncio.create_task(background_mongo_connect())
-    
-    # Start seeding in background (don't block server startup)
-    async def background_seed():
-        try:
-            await asyncio.wait_for(
-                _auto_seed_incidents_if_needed(),
-                timeout=15.0
-            )
-        except:
-            print("[WARN] Background seeding timed out or failed")
-    
-    asyncio.create_task(background_seed())
-    
-    # Yield IMMEDIATELY - server is ready to accept requests NOW
+    # Yield IMMEDIATELY - server is ready to accept requests
     yield
+    
     # Shutdown
     try:
         await change_stream_service.stop_watching()
@@ -255,10 +122,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="AeroGuard API",
-    description="Advanced analyst decision-support system",
+    description="Advanced analyst decision-support system (Production Mode)",
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Add Request ID Middleware
+app.add_middleware(RequestIdMiddleware)
 
 # CORS
 app.add_middleware(
@@ -285,6 +155,9 @@ app.include_router(audit.router, prefix="/api/v1/audit", tags=["audit"])
 app.include_router(seed.router, prefix="/api/v1/seed", tags=["seed"])
 app.include_router(decision_bundles.router, prefix="/api/v1/decision-bundles", tags=["decision-bundles"])
 app.include_router(ingest.router, prefix="/api/v1/ingest", tags=["ingest"])
+app.include_router(settings.router, prefix="/api/v1/settings", tags=["settings"])
+app.include_router(audio.router, prefix="/api/v1/audio", tags=["audio"])
+app.include_router(debug.router, prefix="/api/v1/debug", tags=["debug"])
 
 
 @app.get("/")
@@ -292,30 +165,51 @@ async def root():
     return {
         "name": "AeroGuard API",
         "version": "1.0.0",
-        "status": "operational",
-        "features": {
-            "gemini": "enabled" if not gemini_service.use_mock else "mock",
-            "mongodb": "enabled" if not mongodb_service.use_mock else "mock",
-            "solana": "enabled" if not solana_service.use_mock else "mock"
+        "status": "production",
+    }
+
+
+@app.get("/ready")
+async def readiness_check():
+    """
+    System Status Check (Production)
+    Returns status of all critical dependencies.
+    """
+    # Check MongoDB
+    mongo_status = await mongodb_service.health_check()
+    mongo_connected = mongo_status.get("status") == "connected"
+    
+    # Check LLM (Gemini)
+    # Simple reachability check (mocked for now as we don't have a direct ping method in service yet, assuming enabled if key is present)
+    gemini_reachable = bool(config.GEMINI_API_KEY)
+    
+    # Check ElevenLabs
+    eleven_reachable = bool(config.ELEVENLABS_API_KEY)
+    
+    # Check Solana
+    solana_status = await solana_service.health_check()
+    solana_reachable = solana_status.get("status") == "connected"
+    
+    # WebSocket manager status
+    ws_status = websocket.manager.active_connections_count
+    
+    return {
+        "status": "ready" if mongo_connected else "not_ready",
+        "system_status": {
+            "mongo_connected": mongo_connected,
+            "llm_provider_reachable": gemini_reachable, # Extend this logic if using OpenRouter
+            "elevenlabs_reachable": eleven_reachable,
+            "solana_rpc_reachable": solana_reachable,
+            "websocket_active_connections": ws_status,
+            "snowflake_reachable": False # Not included yet
         }
     }
 
 
 @app.get("/health")
 async def health():
-    """Health check endpoint - responds immediately, doesn't wait for slow services"""
-    # Return immediately with current status, don't wait for health checks
-    # This ensures the endpoint never hangs
-    return {
-        "status": "healthy",
-        "api": "operational",
-        "mongodb_mode": "mock" if mongodb_service.use_mock else "real",
-        "services": {
-            "gemini": {"status": "enabled" if not gemini_service.use_mock else "mock", "available": True},
-            "mongodb": {"status": "mock" if mongodb_service.use_mock else "connected", "available": True},
-            "solana": {"status": "enabled" if not solana_service.use_mock else "mock", "available": True}
-        }
-    }
+    """Simple Liveness Probe"""
+    return {"status": "alive"}
 
 
 @app.get("/health/db")

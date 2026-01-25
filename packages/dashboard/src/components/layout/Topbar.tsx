@@ -70,7 +70,7 @@ export default function Topbar({
   ]
 
   return (
-    <header 
+    <header
       className="h-16 bg-panel border-b border-border flex items-center justify-between px-4 lg:px-6 fixed top-0 left-0 lg:left-64 right-0 z-30"
       role="banner"
     >
@@ -148,9 +148,9 @@ export default function Topbar({
 
       <div className="flex items-center gap-4">
         {/* System Status Pill */}
-        <button
+        <div
           onClick={() => setShowDiagnostics(true)}
-          className="flex items-center gap-2 px-3 py-1.5 bg-background border border-border rounded-full hover:bg-muted transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 bg-background border border-border rounded-full hover:bg-muted transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2">
             {/* API Status */}
@@ -199,7 +199,7 @@ export default function Topbar({
               <Activity className="w-3 h-3 text-muted-foreground" />
             </div>
           </div>
-        </button>
+        </div>
 
         <DiagnosticsDrawer open={showDiagnostics} onOpenChange={setShowDiagnostics} />
 

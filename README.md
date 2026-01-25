@@ -1,237 +1,265 @@
-# 🛡️ AeroGuard - Advanced Analyst Decision-Support System
+# AeroGuard
 
-AeroGuard is an advanced decision-support system that combines AI reasoning, real-time data processing, and blockchain integration to provide explainable, uncertainty-aware decision analysis.
+Advanced Analyst Decision-Support System with AI-powered triage, real-time incident management, and blockchain-verified audit trails.
 
 ## Features
 
-### ✅ Core Requirements (All Implemented)
+- **AI-Powered Triage**: Gemini/OpenRouter LLM analysis with confidence scoring
+- **Real-Time Updates**: WebSocket streaming for live incident updates
+- **Audio Alerts**: ElevenLabs text-to-speech for critical incidents
+- **Blockchain Audit**: Solana transaction verification
+- **Vector Search**: MongoDB Atlas vector search for semantic incident matching
+- **Interactive Map**: Ottawa-bounded map with incident markers
+- **Proof System**: Verifiable evidence of all advanced features
 
-#### D3 Visualizations
-- **Uncertainty Visualization**: Interactive charts showing confidence vs uncertainty with error bars
-- **Competing Signals Reasoning**: Force-directed network graph showing signal conflicts
-- **What-If Reprioritization**: Side-by-side comparison of base vs scenario priorities
+## Quick Start
 
-#### Gemini AI Integration
-- **Function Calling**: Structured function declarations for decision analysis
-- **Strict JSON Schema**: Validated output schemas for all analyses
-- **Self-Check Pass**: Automatic validation and correction of AI outputs
-- **Multimodal Support**: Text + image analysis capabilities
-- **Mock Fallback**: Reliable demo mode when API unavailable
+### Prerequisites
 
-#### MongoDB Advanced Features
-- **Atlas Vector Search**: Semantic search for signals and decisions
-- **Change Streams**: Real-time monitoring of data changes
-- **TTL Indexes**: Automatic data expiration (90 days for decisions, 30 days for signals)
-- **Time-Series Collections**: Optimized metrics storage
-- **Mock Fallback**: In-memory storage for demo reliability
+- **Python 3.9+** with pip
+- **Node.js 18+** with npm
+- **MongoDB** (local or Atlas)
+- **API Keys** (optional for demo mode):
+  - Google Gemini API key
+  - ElevenLabs API key (optional)
+  - Solana RPC endpoint (optional)
 
-#### Solana Integration
-- **Token Extensions Transfer Hook**: Custom transfer validation
-- **Compressed NFT Badges**: Decision achievement badges
-- **Blink Demo Cards**: Shareable action cards (mock implementation)
-- **Mock Fallback**: Full mock mode for reliable demos
+### Installation
 
-#### Explainability
-- **Why Ranked**: Detailed reasoning for each decision's priority
-- **What Conflicts**: Identification and explanation of competing signals
-- **What Evidence Missing**: Gap analysis with impact assessment
-- **Recommendations**: Actionable insights for improving decisions
+```bash
+# Install all dependencies
+npm run install:all
 
-## Architecture
+# Or manually:
+npm install
+cd packages/api && pip install -r requirements.txt
+cd packages/dashboard && npm install
+```
+
+### Configuration
+
+1. Copy environment file:
+```bash
+cd packages/api
+cp .env.example .env
+```
+
+2. Edit `.env` and set your API keys:
+```bash
+# Mode: DEMO or PROD_REALTIME
+MODE=DEMO
+
+# Required for PROD_REALTIME mode
+GEMINI_API_KEY=your_key_here
+MONGODB_URI=your_mongodb_uri
+ELEVENLABS_API_KEY=your_key_here
+
+# Or use mock mode for development
+USE_MOCK_GEMINI=true
+USE_MOCK_MONGODB=true
+USE_MOCK_ELEVENLABS=true
+```
+
+### Running the Application
+
+**Option 1: Using npm scripts (recommended)**
+```bash
+# Start both API and UI
+npm run dev
+```
+
+**Option 2: Using Makefile**
+```bash
+# Start both API and UI
+make dev
+
+# Or start individually
+make dev-api   # API only
+make dev-ui    # UI only
+```
+
+**Option 3: Manual**
+```bash
+# Terminal 1: Start API
+cd packages/api
+.venv\Scripts\activate  # Windows
+# or
+source .venv/bin/activate  # Linux/Mac
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 2: Start UI
+cd packages/dashboard
+npm run dev
+```
+
+### Access the Application
+
+- **UI Dashboard**: http://localhost:5173
+- **API Docs**: http://127.0.0.1:8000/docs
+- **Health Check**: http://127.0.0.1:8000/health
+
+## Testing
+
+### End-to-End Tests
+
+```bash
+# Install test dependencies (first time only)
+npm run test:install
+
+# Run tests
+npm run test:e2e
+
+# Or using Makefile
+make test-e2e
+```
+
+### Full Test Suite
+
+```bash
+# Check services + run tests
+npm run test:all
+
+# Or using Makefile
+make test-all
+```
+
+### Expected Test Output
+
+```
+========================================
+AeroGuard End-to-End Test Suite
+========================================
+
+tests/test_e2e.py::test_health_endpoint_performance PASSED
+tests/test_e2e.py::test_ready_endpoint_dependency_status PASSED
+tests/test_e2e.py::test_create_and_retrieve_incident PASSED
+tests/test_e2e.py::test_websocket_real_time_events PASSED
+tests/test_e2e.py::test_triage_endpoint_and_audit PASSED
+tests/test_e2e.py::test_elevenlabs_audio_endpoint PASSED
+tests/test_e2e.py::test_solana_endpoint PASSED
+
+======================== 7 passed in 12.34s ========================
+```
+
+## Project Structure
 
 ```
 AeroGuard/
 ├── packages/
-│   ├── api/              # Python FastAPI backend
-│   │   ├── services/      # Core services (Gemini, MongoDB, Solana, Explainability)
-│   │   └── routers/       # API endpoints
-│   └── dashboard/         # React + TypeScript frontend
-│       └── src/
-│           ├── components/
-│           │   └── visualizations/  # D3 visualizations
-│           └── ...
-└── package.json           # Workspace root
+│   ├── api/                 # FastAPI backend
+│   │   ├── main.py         # Application entry point
+│   │   ├── config.py       # Configuration and validation
+│   │   ├── routers/        # API endpoints
+│   │   ├── services/       # Business logic
+│   │   ├── tests/          # End-to-end tests
+│   │   └── requirements.txt
+│   └── dashboard/          # React frontend
+│       ├── src/
+│       │   ├── components/ # UI components
+│       │   ├── hooks/      # React hooks
+│       │   └── lib/        # Utilities
+│       └── package.json
+├── scripts/                # Build and test scripts
+├── Makefile               # Development commands
+├── package.json           # Root package configuration
+└── README.md
 ```
 
-## Setup
+## Key Commands Reference
 
-### Prerequisites
-- Node.js >= 18.0.0
-- Python >= 3.9
-- MongoDB Atlas account (optional - mock mode available)
-- Gemini API key (optional - mock mode available)
+### Development
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start API + UI |
+| `npm run dev:api` | Start API only |
+| `npm run dev:dashboard` | Start UI only |
+| `make dev` | Start API + UI (Makefile) |
+
+### Testing
+
+| Command | Description |
+|---------|-------------|
+| `npm run test:e2e` | Run end-to-end tests |
+| `npm run test:all` | Check services + run tests |
+| `npm run test:install` | Install test dependencies |
+| `make test-e2e` | Run tests (Makefile) |
 
 ### Installation
 
-1. **Install root dependencies:**
+| Command | Description |
+|---------|-------------|
+| `npm run install:all` | Install all dependencies |
+| `make install` | Install all dependencies (Makefile) |
+
+### Utilities
+
+| Command | Description |
+|---------|-------------|
+| `make help` | Show all available commands |
+| `make clean` | Clean build artifacts |
+
+## Mode Configuration
+
+### DEMO Mode (Default)
+- Allows mock services
+- Relaxed validation
+- Shows seed data
+- Good for development
+
 ```bash
-npm install
+MODE=DEMO
+USE_MOCK_GEMINI=true
+USE_MOCK_MONGODB=true
 ```
 
-2. **Install API dependencies:**
+### PROD_REALTIME Mode
+- Requires all real services
+- Strict validation
+- No mocks allowed
+- Server exits if dependencies missing
+
 ```bash
-cd packages/api
-pip install -r requirements.txt
+MODE=PROD_REALTIME
+USE_MOCK_GEMINI=false
+USE_MOCK_MONGODB=false
+GEMINI_API_KEY=your_key
+MONGODB_URI=your_uri
+ELEVENLABS_API_KEY=your_key
 ```
 
-3. **Install dashboard dependencies:**
-```bash
-cd packages/dashboard
-npm install
-```
+## Troubleshooting
 
-4. **Configure environment:**
-```bash
-cd packages/api
-cp .env.example .env
-# Edit .env with your API keys (or leave as-is for mock mode)
-```
+### API won't start
 
-### Running
+1. Check Python version: `python --version` (need 3.9+)
+2. Activate virtual environment
+3. Install dependencies: `pip install -r requirements.txt`
+4. Check `.env` file exists and has required keys
 
-**Development mode (both API and dashboard):**
-```bash
-npm run dev
-```
+### Tests fail
 
-**Or run separately:**
-```bash
-# Terminal 1: API
-npm run dev:api
+1. Ensure API is running: `curl http://127.0.0.1:8000/health`
+2. Install test dependencies: `npm run test:install`
+3. Check MongoDB connection
+4. See `packages/api/TESTING.md` for detailed troubleshooting
 
-# Terminal 2: Dashboard
-npm run dev:dashboard
-```
+### UI won't start
 
-- API: http://localhost:8000
-- Dashboard: http://localhost:5173
-- API Docs: http://localhost:8000/docs
+1. Check Node version: `node --version` (need 18+)
+2. Install dependencies: `cd packages/dashboard && npm install`
+3. Check if port 5173 is available
 
-## Usage
+## Documentation
 
-### 1. Decision Analysis
-
-**API Endpoint:** `POST /api/v1/decisions/analyze`
-
-```json
-{
-  "decisions": [
-    {
-      "id": "decision_1",
-      "title": "Launch new product",
-      "description": "Launch product X in Q2"
-    }
-  ],
-  "signals": [
-    {
-      "id": "signal_1",
-      "type": "market",
-      "value": 0.8,
-      "timestamp": "2024-01-01T00:00:00Z"
-    }
-  ],
-  "context": {
-    "timeframe": "Q2 2024",
-    "budget": 100000
-  }
-}
-```
-
-**Response includes:**
-- Ranked decisions with priority scores
-- Confidence and uncertainty metrics
-- Competing signals analysis
-- Comprehensive explanation
-
-### 2. What-If Scenarios
-
-**API Endpoint:** `POST /api/v1/whatif/analyze`
-
-Test different scenarios by modifying signals and seeing how priorities change.
-
-### 3. Solana Badges
-
-**API Endpoint:** `POST /api/v1/solana/badges/create`
-
-Create compressed NFT badges for decision achievements.
-
-## Mock Mode
-
-All advanced features have mock fallbacks enabled by default. To use real services:
-
-1. Set environment variables in `packages/api/.env`:
-   - `USE_MOCK_GEMINI=false`
-   - `USE_MOCK_MONGODB=false`
-   - `USE_MOCK_SOLANA=false`
-
-2. Provide API keys:
-   - `GEMINI_API_KEY=your_key`
-   - `MONGODB_URI=your_connection_string`
-
-## API Endpoints
-
-### Decisions
-- `POST /api/v1/decisions/analyze` - Analyze decisions
-- `GET /api/v1/decisions/recent` - Get recent decisions
-- `GET /api/v1/decisions/{id}/explanation` - Get explanation
-
-### Signals
-- `POST /api/v1/signals/` - Create signals
-- `GET /api/v1/signals/recent` - Get recent signals
-- `POST /api/v1/signals/vector-search` - Vector search
-
-### What-If
-- `POST /api/v1/whatif/analyze` - Analyze scenario
-- `POST /api/v1/whatif/reprioritize` - Reprioritize with weights
-
-### Solana
-- `POST /api/v1/solana/badges/create` - Create badge
-- `GET /api/v1/solana/badges/{id}` - Get badge
-- `POST /api/v1/solana/blinks/create` - Create Blink card
-- `POST /api/v1/solana/transfer-hook/setup` - Setup transfer hook
-
-## Technologies
-
-- **Backend**: FastAPI, Python 3.9+
-- **Frontend**: React 18, TypeScript, Vite
-- **Visualizations**: D3.js v7
-- **AI**: Google Gemini (with function calling)
-- **Database**: MongoDB Atlas (Vector Search, Change Streams, TTL, Time-Series)
-- **Blockchain**: Solana (Token Extensions, Compressed NFTs, Blinks)
-
-## Explainability
-
-Every analysis includes:
-1. **Ranking Rationale**: Why decisions are ranked in this order
-2. **Confidence Breakdown**: Signal quality, data completeness, context relevance
-3. **Uncertainty Sources**: What contributes to uncertainty
-4. **Conflict Details**: Which signals conflict and why
-5. **Evidence Gaps**: What's missing and its impact
-6. **Recommendations**: Actionable steps to improve analysis
-
-## Development
-
-### Project Structure
-- Monorepo with workspaces
-- TypeScript for type safety
-- Pydantic for Python validation
-- Comprehensive error handling
-- Mock fallbacks for all services
-
-### Testing
-Mock mode ensures reliable demos. All services gracefully fall back to mocks when:
-- API keys are missing
-- Services are unavailable
-- Errors occur
+- **API Documentation**: http://127.0.0.1:8000/docs (when running)
+- **Testing Guide**: `packages/api/TESTING.md`
+- **Environment Variables**: `packages/api/.env.example`
 
 ## License
 
 MIT
 
-## Contributing
+## Support
 
-This is an advanced system with strict requirements. All features must:
-- Have mock fallbacks
-- Provide explainable outputs
-- Use advanced implementations (no basic-only versions)
-
+For issues and questions, please check the documentation or create an issue in the repository.

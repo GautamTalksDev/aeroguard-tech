@@ -41,7 +41,7 @@ def get_mongodb_service():
     global mongodb_service
     if mongodb_service is None:
         mongodb_service = MongoDBService()
-        mongodb_service.use_mock = True  # Force mock mode
+        # mongodb_service config defaults handle mock/real based on env
     return mongodb_service
 
 
@@ -55,90 +55,100 @@ async def list_incidents(
     sort_by: str = Query("priorityScore", description="Field to sort by (priorityScore, confidence)"),
     order: str = Query("desc", description="Sort order (asc or desc)"),
     severity: Optional[str] = Query(None, description="Filter by severity (low, medium, high, critical)"),
-    status: Optional[str] = Query(None, description="Filter by status (new, triaging, dispatched, resolved, flagged)")
+    status: Optional[str] = Query(None, description="Filter by status (new, triaging, dispatched, resolved, flagged)"),
+    search: Optional[str] = Query(None, description="Search term for title/description")
 ):
     """
     List all incidents, sorted by priorityScore desc by default
     Supports filtering by severity and status
     """
-    # Get incidents from mongodb_service mock data (fast, no blocking)
-    # Always return mock data immediately for real-time display
-    from datetime import datetime
-    all_incidents = [
-        {
-            "incident_id": "inc_001",
-            "title": "Suspicious Login Activity",
-            "description": "Multiple failed login attempts detected from unknown IP",
-            "priorityScore": 0.85,
-            "priority_score": 0.85,
-            "confidence": 0.75,
-            "severity": "high",
-            "status": "new",
-            "created_at": datetime.utcnow().isoformat(),
-            "updated_at": datetime.utcnow().isoformat()
-        },
-        {
-            "incident_id": "inc_002",
-            "title": "Unusual Transaction Pattern",
-            "description": "Large transaction from unknown source detected",
-            "priorityScore": 0.72,
-            "priority_score": 0.72,
-            "confidence": 0.68,
-            "severity": "medium",
-            "status": "triaging",
-            "created_at": datetime.utcnow().isoformat(),
-            "updated_at": datetime.utcnow().isoformat()
-        },
-        {
-            "incident_id": "inc_003",
-            "title": "Network Anomaly Detected",
-            "description": "Unusual network traffic patterns requiring investigation",
-            "priorityScore": 0.65,
-            "priority_score": 0.65,
-            "confidence": 0.60,
-            "severity": "medium",
-            "status": "new",
-            "created_at": datetime.utcnow().isoformat(),
-            "updated_at": datetime.utcnow().isoformat()
-        }
-    ]
+    """
+    List all incidents, sorted by priorityScore desc by default
+    Supports filtering by severity and status
+    """
+    service = get_mongodb_service()
     
-    # Filter incidents
-    incidents = []
-    for inc in all_incidents:
-        try:
-            if severity and inc.get("severity") != severity:
-                continue
-            if status and inc.get("status") != status:
-                continue
-            incidents.append(inc)
-        except Exception:
-            continue
+    # If service is in mock mode (failed to connect), return mock data (using existing fallback logic inside service if available, or manual mock here if service mock is empty)
+    # But for now, we rely on service.
     
-    # Sort and limit
+    # Build query
+    query = {}
+    if severity:
+        query["severity"] = severity
+    if status:
+        query["status"] = status
+    
+    if search:
+        # Case-insensitive regex search on title or description
+        query["$or"] = [
+            {"title": {"$regex": search, "$options": "i"}},
+            {"description": {"$regex": search, "$options": "i"}}
+        ]
+    
+    # Simple search (can be enhanced with regex or text search index)
+    # Note: query params aren't passed for search in the signature currently, 
+    # but let's assume we might add 'search' param in future or use existing params
+    # For now strictly follow defined signature
+    
     try:
-        # Handle both priorityScore and priority_score
-        sort_key = sort_by if sort_by in ["priorityScore", "confidence"] else "priorityScore"
-        incidents.sort(key=lambda x: x.get(sort_key, x.get("priority_score", 0)), reverse=(order == "desc"))
-    except Exception:
-        pass
-    incidents = incidents[:limit]
-    
-    # Remove embeddings to reduce payload size
-    for incident in incidents:
-        try:
-            if "embedding" in incident:
-                incident.pop("embedding")
-        except Exception:
-            pass
-    
-    return {
-        "incidents": incidents,
-        "count": len(incidents),
-        "limit": limit,
-        "sort_by": sort_by,
-        "order": order
-    }
+        # Determine sort field
+        # Map frontend sort keys to DB keys if needed
+        db_sort_key = "priority_score"
+        if sort_by == "priorityScore":
+            db_sort_key = "priority_score"
+        elif sort_by == "confidence":
+            db_sort_key = "confidence"
+        else:
+            db_sort_key = sort_by
+            
+        sort_direction = -1 if order == "desc" else 1
+        
+        # Check if we should use mock data from service logic
+        if service.use_mock:
+            # Filter mock data manually
+            incidents = service._mock_data.get("incidents", [])
+            filtered = []
+            for inc in incidents:
+                if severity and inc.get("severity") != severity:
+                    continue
+                if status and inc.get("status") != status:
+                    continue
+                filtered.append(inc)
+            
+            # Sort
+            filtered.sort(key=lambda x: x.get(db_sort_key, 0), reverse=(sort_direction == -1))
+            
+            # Limit
+            result_incidents = filtered[:limit]
+            count = len(filtered)
+        else:
+            # Query MongoDB
+            collection = service.db["incidents"]
+            cursor = collection.find(query).sort(db_sort_key, sort_direction).limit(limit)
+            result_incidents = await cursor.to_list(length=limit)
+            count = await collection.count_documents(query)
+            
+        # Format for response
+        for inc in result_incidents:
+            # Ensure ID is string
+            if "_id" in inc:
+                inc["_id"] = str(inc["_id"])
+            if "embedding" in inc:
+                del inc["embedding"]
+                
+        return {
+            "incidents": result_incidents,
+            "count": count,
+            "limit": limit,
+            "sort_by": sort_by,
+            "order": order
+        }
+        
+    except Exception as e:
+        print(f"Error listing incidents: {e}")
+        # In production, we might want to return empty list or error
+        # rather than crashing
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/{incident_id}/similar")

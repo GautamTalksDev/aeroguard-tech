@@ -11,7 +11,11 @@
     "dev:dashboard": "cd packages/dashboard && npm run dev",
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:dashboard\"",
     "build": "npm run build --workspaces",
-    "install:all": "npm install && cd packages/api && pip install -r requirements.txt"
+    "install:all": "npm install && cd packages/api && pip install -r requirements.txt",
+    "test:e2e": "cd packages/api && pytest tests/test_e2e.py -v",
+    "test:install": "cd packages/api && pip install -r requirements-test.txt",
+    "test:check": "node scripts/check-services.js",
+    "test:all": "npm run test:check && npm run test:e2e"
   },
   "engines": {
     "node": ">=18.0.0"
