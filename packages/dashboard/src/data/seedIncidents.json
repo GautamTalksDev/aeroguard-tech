@@ -1,0 +1,148 @@
+[
+  {
+    "incident_id": "inc_conflict_001",
+    "title": "Conflicting Login Anomaly vs Scheduled Maintenance",
+    "description": "High conflict between security alerts and maintenance logs",
+    "priority_score": 0.75,
+    "conflict_score": 0.85,
+    "confidence": 0.45,
+    "signals": [
+      {
+        "signal_id": "sig_security_001",
+        "signal_type": "security",
+        "timestamp": "2024-01-24T10:00:00Z",
+        "value": 0.9,
+        "source": "security_monitor",
+        "source_trust": 0.95,
+        "metadata": {
+          "alert_type": "unusual_login_pattern",
+          "ip_address": "192.168.1.100",
+          "user_id": "user_12345",
+          "incident_id": "inc_conflict_001"
+        }
+      },
+      {
+        "signal_id": "sig_security_002",
+        "signal_type": "security",
+        "timestamp": "2024-01-24T10:02:00Z",
+        "value": 0.85,
+        "source": "security_monitor",
+        "source_trust": 0.95,
+        "metadata": {
+          "alert_type": "multiple_failed_attempts",
+          "ip_address": "192.168.1.100",
+          "incident_id": "inc_conflict_001"
+        }
+      },
+      {
+        "signal_id": "sig_ops_001",
+        "signal_type": "operational",
+        "timestamp": "2024-01-24T09:55:00Z",
+        "value": -0.7,
+        "source": "ops_team",
+        "source_trust": 0.85,
+        "metadata": {
+          "event_type": "scheduled_maintenance",
+          "maintenance_window": "2024-01-24T10:00:00Z",
+          "incident_id": "inc_conflict_001"
+        }
+      }
+    ],
+    "missing_evidence": [
+      {
+        "evidence_type": "correlation",
+        "description": "Correlation analysis between security alerts and maintenance logs",
+        "impact": "high",
+        "suggested_sources": ["security_correlation_engine", "maintenance_db"]
+      }
+    ]
+  },
+  {
+    "incident_id": "inc_lowconf_002",
+    "title": "Consistent but Low Confidence Signals",
+    "description": "Multiple consistent signals but lacking sufficient evidence",
+    "priority_score": 0.5,
+    "conflict_score": 0.2,
+    "confidence": 0.35,
+    "signals": [
+      {
+        "signal_id": "sig_market_001",
+        "signal_type": "market",
+        "timestamp": "2024-01-24T08:00:00Z",
+        "value": 0.4,
+        "source": "market_data_feed",
+        "source_trust": 0.7,
+        "metadata": {
+          "market_indicator": "volume_spike",
+          "incident_id": "inc_lowconf_002"
+        }
+      },
+      {
+        "signal_id": "sig_technical_001",
+        "signal_type": "technical",
+        "timestamp": "2024-01-24T08:30:00Z",
+        "value": 0.42,
+        "source": "technical_analysis",
+        "source_trust": 0.75,
+        "metadata": {
+          "indicator": "rsi_level",
+          "incident_id": "inc_lowconf_002"
+        }
+      }
+    ],
+    "missing_evidence": [
+      {
+        "evidence_type": "historical",
+        "description": "Historical patterns for similar signal combinations",
+        "impact": "high",
+        "suggested_sources": ["historical_pattern_db"]
+      }
+    ]
+  },
+  {
+    "incident_id": "inc_scam_003",
+    "title": "Scam Donation Attempt",
+    "description": "Suspicious donation attempt from untrusted source and wallet",
+    "priority_score": 0.65,
+    "conflict_score": 0.3,
+    "confidence": 0.7,
+    "signals": [
+      {
+        "signal_id": "sig_security_004",
+        "signal_type": "security",
+        "timestamp": "2024-01-24T09:45:00Z",
+        "value": 0.85,
+        "source": "fraud_detection",
+        "source_trust": 0.9,
+        "metadata": {
+          "alert_type": "suspicious_transaction",
+          "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+          "incident_id": "inc_scam_003"
+        }
+      },
+      {
+        "signal_id": "sig_financial_002",
+        "signal_type": "financial",
+        "timestamp": "2024-01-24T09:48:00Z",
+        "value": 0.7,
+        "source": "transaction_monitor",
+        "source_trust": 0.8,
+        "metadata": {
+          "transaction_type": "donation_attempt",
+          "amount": 1000.0,
+          "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+          "incident_id": "inc_scam_003"
+        }
+      }
+    ],
+    "missing_evidence": [
+      {
+        "evidence_type": "validation",
+        "description": "Additional wallet verification and transaction history",
+        "impact": "high",
+        "suggested_sources": ["wallet_verification_service", "blockchain_explorer"]
+      }
+    ]
+  }
+]
+

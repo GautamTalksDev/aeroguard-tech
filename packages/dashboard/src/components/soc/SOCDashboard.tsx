@@ -1,0 +1,304 @@
+import React, { useState, useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
+import { useWebSocket } from '@/hooks/useWebSocket'
+import { Incident } from '@/types/soc'
+import { normalizeIncident } from '@/utils/incidentNormalizer'
+import { seedIncidents } from '@/data/seedIncidents'
+import { fetchIncidents } from '@/lib/api'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { AlertTriangle, Clock, Activity, Shield, Info, Zap, FileText, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import IncidentQueue from './IncidentQueue'
+import IncidentDetail from './IncidentDetail'
+import ExplainActionsPanel from './ExplainActionsPanel'
+
+export default function SOCDashboard() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null)
+  const [mode, setMode] = useState<'seed' | 'live'>('live')
+  const [apiFallback, setApiFallback] = useState(false)
+  const [apiErrorState, setApiErrorState] = useState<string | null>(null)
+  const { isConnected, lastMessage, mode: wsMode, maxAttemptsReached } = useWebSocket()
+  const [newIncidentIds, setNewIncidentIds] = useState<Set<string>>(new Set())
+
+  // Auto-seed incidents when API is empty (only once)
+  const [hasTriedAutoSeed, setHasTriedAutoSeed] = useState(false)
+
+  // Fetch incidents from API (Live Mode)
+  const { data: apiData, isLoading: apiLoading, error: apiError, refetch } = useQuery({
+    queryKey: ['incidents'],
+    queryFn: async () => {
+      try {
+        const data = await fetchIncidents({
+          limit: 100,
+          sortBy: 'priority_score',
+          order: 'desc'
+        })
+        // Check if we got incidents back
+        if (data && data.incidents && data.incidents.length > 0) {
+          setApiFallback(false)
+          setApiErrorState(null)
+          return data
+        } else {
+          // API returned empty list - try to auto-seed once
+          if (!hasTriedAutoSeed && mode === 'live') {
+            setHasTriedAutoSeed(true)
+            try {
+              const seedResponse = await fetch('/api/v1/seed/incidents', { method: 'POST' })
+              if (seedResponse.ok) {
+                // Wait a moment for seeding to complete, then refetch
+                await new Promise(resolve => setTimeout(resolve, 1000))
+                const newData = await fetchIncidents({
+                  limit: 100,
+                  sortBy: 'priority_score',
+                  order: 'desc'
+                })
+                if (newData && newData.incidents && newData.incidents.length > 0) {
+                  setApiFallback(false)
+                  setApiErrorState(null)
+                  return newData
+                }
+              }
+            } catch (seedError) {
+              // Silent error handling
+            }
+          }
+          // Still empty after seeding attempt, use fallback
+          setApiFallback(true)
+          setApiErrorState('empty')
+          return { incidents: seedIncidents }
+        }
+      } catch (error: any) {
+        // API failed, use fallback
+        setApiFallback(true)
+        setApiErrorState('offline')
+        return { incidents: seedIncidents }
+      }
+    },
+    enabled: mode === 'live',
+    refetchInterval: false, // Manual refresh only
+    throwOnError: false
+  })
+
+  // Reset auto-seed flag when switching modes
+  useEffect(() => {
+    if (mode === 'seed') {
+      setHasTriedAutoSeed(false)
+      setApiFallback(false)
+    } else if (mode === 'live') {
+      setHasTriedAutoSeed(false)
+    }
+  }, [mode])
+
+  // Handle WebSocket updates and track new incidents
+  useEffect(() => {
+    if (lastMessage && (lastMessage.event_type === 'incident_created' || lastMessage.event_type === 'incident_updated')) {
+      if (mode === 'live' && !apiFallback) {
+        refetch()
+      }
+      
+      // Track new incidents for "New" indicator
+      if (lastMessage.event_type === 'incident_created' && lastMessage.incident_id) {
+        setNewIncidentIds(prev => new Set(prev).add(lastMessage.incident_id!))
+        // Remove "New" indicator after 30 seconds
+        setTimeout(() => {
+          setNewIncidentIds(prev => {
+            const next = new Set(prev)
+            next.delete(lastMessage.incident_id!)
+            return next
+          })
+        }, 30000)
+      }
+    }
+  }, [lastMessage, mode, apiFallback, refetch])
+
+  // Determine which incidents to use and normalize them
+  const rawIncidents = mode === 'seed' 
+    ? seedIncidents 
+    : (apiData?.incidents || (apiFallback ? seedIncidents : []))
+  
+  const incidents: Incident[] = rawIncidents.map(normalizeIncident)
+  const loading = mode === 'live' ? apiLoading : false
+
+  const handleSelectIncident = (incident: Incident) => {
+    const incidentId = incident.id || incident.incident_id
+    setSelectedIncident(incident)
+    // Sync with URL
+    if (incidentId) {
+      setSearchParams({ incidentId })
+    }
+    // Toast notification for selection
+    toast.info(`Selected: ${incident.title}`, {
+      description: `Priority: ${Math.round((incident.priorityScore || 0) * 100)}% | Severity: ${incident.severity}`,
+      duration: 2000
+    })
+  }
+
+  // Sync selected incident from URL on mount
+  useEffect(() => {
+    const urlIncidentId = searchParams.get('incidentId')
+    if (urlIncidentId && incidents.length > 0) {
+      const incident = incidents.find(
+        inc => (inc.id || inc.incident_id) === urlIncidentId
+      )
+      if (incident && (!selectedIncident || (selectedIncident.id !== incident.id && selectedIncident.incident_id !== incident.incident_id))) {
+        setSelectedIncident(incident)
+      }
+    }
+  }, [searchParams, incidents])
+
+  const handleIncidentUpdate = (updated: Incident) => {
+    // Update the selected incident if it's the same one
+    if (selectedIncident && (selectedIncident.id === updated.id || selectedIncident.incident_id === updated.incident_id)) {
+      setSelectedIncident(updated)
+    }
+    // Refetch to update the list
+    if (mode === 'live' && !apiFallback) {
+      refetch()
+    }
+  }
+
+  const incidentDetailRef = useRef<{ addLogEntry: (logEntry: any) => void } | null>(null)
+
+  const handleTimelineUpdate = (logEntry: any) => {
+    // Update timeline in IncidentDetail panel
+    if (incidentDetailRef.current) {
+      incidentDetailRef.current.addLogEntry(logEntry)
+    }
+  }
+
+  return (
+    <div className="w-full h-full flex flex-col bg-background">
+      {/* Fallback Banner */}
+      {apiFallback && mode === 'live' && (
+        <div className="bg-gradient-to-r from-orange-500 to-orange-700 text-white px-6 py-3 flex items-center justify-between text-sm font-semibold shadow-md z-50">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" />
+            <span>
+              {apiErrorState === 'offline'
+                ? 'API offline — using seeded incidents' 
+                : 'API returned no incidents — click "Seed Incidents" to populate'}
+            </span>
+          </div>
+          <div className="flex gap-2 items-center">
+            <button
+              onClick={async () => {
+                try {
+                  setHasTriedAutoSeed(false)
+                  const response = await fetch('/api/v1/seed/incidents', { method: 'POST' })
+                  if (response.ok) {
+                    await new Promise(resolve => setTimeout(resolve, 1000))
+                    await refetch()
+                    setApiFallback(false)
+                  }
+                } catch (error) {
+                  // Silent error handling
+                }
+              }}
+              className="bg-white/25 border border-white/40 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all hover:bg-white/30"
+            >
+              🌱 Seed Incidents
+            </button>
+            <button
+              onClick={async () => {
+                setApiFallback(false)
+                if (mode === 'live') {
+                  try {
+                    await refetch()
+                  } catch (error) {
+                    // Silent error handling
+                  }
+                }
+              }}
+              className="bg-white/25 border border-white/40 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all hover:bg-white/30"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* WebSocket Max Attempts Banner */}
+      {maxAttemptsReached && (
+        <div className="bg-destructive text-destructive-foreground px-6 py-3 flex items-center justify-between text-sm font-semibold shadow-md z-50">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" />
+            <span>WebSocket connection failed after 5 attempts. Real-time updates disabled.</span>
+          </div>
+            <button
+            onClick={() => window.location.reload()}
+            className="bg-white/25 border border-white/40 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all hover:bg-white/30"
+          >
+            Reload Page
+            </button>
+          </div>
+      )}
+
+      {/* Manual Refresh Button */}
+      <div className="px-4 py-2 border-b border-border bg-panel flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Incidents</span>
+          <Badge variant="secondary" className="text-xs">
+            {incidents.length}
+          </Badge>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={async () => {
+            toast.info('Refreshing incidents...', { duration: 1500 })
+            await refetch()
+            toast.success('Incidents refreshed', { duration: 2000 })
+          }}
+          disabled={apiLoading}
+          className="gap-2"
+          aria-label="Refresh incidents list"
+        >
+          <RefreshCw className={cn("w-4 h-4", apiLoading && "animate-spin")} />
+          Refresh
+        </Button>
+      </div>
+
+      {/* Three Panel Layout - Responsive */}
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,360px)] gap-0 overflow-hidden">
+        {/* Panel 1: Incident Queue */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentQueue
+          incidents={incidents}
+            selectedIncidentId={selectedIncident?.id || selectedIncident?.incident_id || null}
+            onSelectIncident={handleSelectIncident}
+          loading={loading}
+            newIncidentIds={newIncidentIds}
+          />
+        </div>
+
+        {/* Panel 2: Incident Detail */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentDetail
+            ref={incidentDetailRef}
+          incident={selectedIncident}
+            onIncidentUpdate={handleIncidentUpdate}
+          useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+        />
+      </div>
+
+        {/* Panel 3: Explain + Actions */}
+        <div className="overflow-hidden flex flex-col">
+          <ExplainActionsPanel
+            incident={selectedIncident}
+            useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
