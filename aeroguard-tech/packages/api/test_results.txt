@@ -1,0 +1,226 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\gauta\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api
+configfile: pytest.ini
+plugins: anyio-4.9.0, asyncio-1.1.0, cov-7.0.0, xprocess-1.0.2
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 28 items
+
+test_services.py::TestGeminiService::test_service_initialization PASSED  [  3%]
+test_services.py::TestGeminiService::test_health_check PASSED            [  7%]
+test_services.py::TestGeminiService::test_analyze_decisions PASSED       [ 10%]
+test_services.py::TestMongoDBService::test_service_initialization PASSED [ 14%]
+test_services.py::TestMongoDBService::test_connect FAILED                [ 17%]
+test_services.py::TestMongoDBService::test_health_check FAILED           [ 21%]
+test_services.py::TestMongoDBService::test_insert_signal FAILED          [ 25%]
+test_services.py::TestMongoDBService::test_get_recent_signals FAILED     [ 28%]
+test_services.py::TestMongoDBService::test_insert_decision FAILED        [ 32%]
+test_services.py::TestMongoDBService::test_vector_search FAILED          [ 35%]
+test_services.py::TestSolanaService::test_service_initialization PASSED  [ 39%]
+test_services.py::TestSolanaService::test_health_check PASSED            [ 42%]
+test_services.py::TestSolanaService::test_create_compressed_nft_badge PASSED [ 46%]
+test_services.py::TestSolanaService::test_get_badge_info PASSED          [ 50%]
+test_services.py::TestSolanaService::test_verify_badge_ownership PASSED  [ 53%]
+test_services.py::TestSolanaService::test_create_blink_demo_card PASSED  [ 57%]
+test_services.py::TestEmbeddingService::test_service_initialization PASSED [ 60%]
+test_services.py::TestEmbeddingService::test_generate_embedding PASSED   [ 64%]
+test_services.py::TestExplainabilityService::test_service_initialization PASSED [ 67%]
+test_services.py::TestExplainabilityService::test_explain_ranking PASSED [ 71%]
+test_services.py::TestExplainabilityService::test_explain_whatif_scenario PASSED [ 75%]
+test_services.py::TestTriageAgent::test_service_initialization PASSED    [ 78%]
+test_services.py::TestTriageAgent::test_triage_request PASSED            [ 82%]
+test_services.py::TestBadgeService::test_service_initialization PASSED   [ 85%]
+test_services.py::TestBadgeService::test_verify_badge_ownership PASSED   [ 89%]
+test_services.py::TestBadgeService::test_require_badge_for_action PASSED [ 92%]
+test_services.py::TestBadgeService::test_mint_badge PASSED               [ 96%]
+test_services.py::TestServiceIntegration::test_services_work_together FAILED [100%]
+
+================================== FAILURES ===================================
+_______________________ TestMongoDBService.test_connect _______________________
+test_services.py:62: in test_connect
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+____________________ TestMongoDBService.test_health_check _____________________
+test_services.py:70: in test_health_check
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+____________________ TestMongoDBService.test_insert_signal ____________________
+test_services.py:79: in test_insert_signal
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+_________________ TestMongoDBService.test_get_recent_signals __________________
+test_services.py:95: in test_get_recent_signals
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+___________________ TestMongoDBService.test_insert_decision ___________________
+test_services.py:104: in test_insert_decision
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+____________________ TestMongoDBService.test_vector_search ____________________
+test_services.py:119: in test_vector_search
+    await service.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+_____________ TestServiceIntegration.test_services_work_together ______________
+test_services.py:315: in test_services_work_together
+    await mongodb.connect()
+services\mongodb_service.py:45: in connect
+    self.client = AsyncIOMotorClient(
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\motor\core.py:171: in __init__
+    delegate = self.__delegate_class__(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\synchronous\mongo_client.py:820: in __init__
+    self._seeds.update(split_hosts(entity, self._port))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pymongo\uri_parser_shared.py:442: in split_hosts
+    raise ConfigurationError("Empty host (or extra comma in host list)")
+E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+---------------------------- Captured stdout call -----------------------------
+MongoDB Service: Initialized in MOCK mode
+============================== warnings summary ===============================
+test_services.py::TestSolanaService::test_create_compressed_nft_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:61: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    badge_id = f"badge_{datetime.utcnow().timestamp()}"
+
+test_services.py::TestSolanaService::test_create_compressed_nft_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:68: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_services.py::TestSolanaService::test_create_blink_demo_card
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:131: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    blink_id = f"blink_{datetime.utcnow().timestamp()}"
+
+test_services.py::TestSolanaService::test_create_blink_demo_card
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:140: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_services.py::TestExplainabilityService::test_explain_ranking
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\explainability_service.py:44: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_services.py::TestTriageAgent::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\triage_agent.py:158: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "request_id": f"req_{datetime.utcnow().timestamp()}",
+
+test_services.py::TestTriageAgent::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\triage_agent.py:619: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_services.py::TestTriageAgent::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\triage_agent.py:674: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+test_services.py::TestBadgeService::test_service_initialization
+test_services.py::TestBadgeService::test_verify_badge_ownership
+test_services.py::TestBadgeService::test_require_badge_for_action
+test_services.py::TestBadgeService::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:35: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat()
+
+test_services.py::TestBadgeService::test_service_initialization
+test_services.py::TestBadgeService::test_verify_badge_ownership
+test_services.py::TestBadgeService::test_require_badge_for_action
+test_services.py::TestBadgeService::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:42: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat()
+
+test_services.py::TestBadgeService::test_verify_badge_ownership
+test_services.py::TestBadgeService::test_require_badge_for_action
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:160: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_services.py::TestBadgeService::test_require_badge_for_action
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:212: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_services.py::TestBadgeService::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:89: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    badge_id = f"badge_{badge_type.value.lower().replace(' ', '_')}_{int(datetime.utcnow().timestamp())}"
+
+test_services.py::TestBadgeService::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED test_services.py::TestMongoDBService::test_connect - pymongo.errors.Co...
+FAILED test_services.py::TestMongoDBService::test_health_check - pymongo.erro...
+FAILED test_services.py::TestMongoDBService::test_insert_signal - pymongo.err...
+FAILED test_services.py::TestMongoDBService::test_get_recent_signals - pymong...
+FAILED test_services.py::TestMongoDBService::test_insert_decision - pymongo.e...
+FAILED test_services.py::TestMongoDBService::test_vector_search - pymongo.err...
+FAILED test_services.py::TestServiceIntegration::test_services_work_together
+================== 7 failed, 21 passed, 21 warnings in 5.20s ==================
+pytest-xprocess reminder::Be sure to terminate the started process by running 'pytest --xkill' if you have not explicitly done so in your fixture with 'xprocess.getinfo(<process_name>).terminate()'.

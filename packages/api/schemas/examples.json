@@ -1,0 +1,143 @@
+{
+  "SignalIngest": {
+    "signal_id": "sig_market_20240124_001",
+    "signal_type": "market",
+    "timestamp": "2024-01-24T10:30:00Z",
+    "value": 0.75,
+    "source": "market_data_feed_v2",
+    "metadata": {
+      "confidence": 0.9,
+      "tags": ["high-priority", "market-volatility"],
+      "raw_data": {
+        "price_change": 5.2,
+        "volume": 1000000
+      }
+    },
+    "correlation_ids": ["inc_20240124_001", "sig_technical_20240124_002"]
+  },
+  "TriageRequest": {
+    "request_id": "triage_20240124_001",
+    "signals": [
+      {
+        "signal_id": "sig_market_001",
+        "signal_type": "market",
+        "timestamp": "2024-01-24T10:30:00Z",
+        "value": 0.8,
+        "source": "market_feed",
+        "metadata": {}
+      },
+      {
+        "signal_id": "sig_technical_002",
+        "signal_type": "technical",
+        "timestamp": "2024-01-24T10:29:00Z",
+        "value": -0.3,
+        "source": "technical_analysis",
+        "metadata": {}
+      }
+    ],
+    "context": {
+      "timeframe": "intraday",
+      "domain": "trading",
+      "priority": "high",
+      "user_id": "analyst_001",
+      "session_id": "session_20240124_001"
+    },
+    "options": {
+      "include_counterfactuals": true,
+      "max_hypotheses": 5,
+      "evidence_threshold": 0.7
+    }
+  },
+  "TriageResponse": {
+    "request_id": "triage_20240124_001",
+    "confidence": 0.72,
+    "conflict_score": 0.45,
+    "missing_evidence": [
+      {
+        "evidence_type": "historical",
+        "description": "Historical price patterns for similar market conditions",
+        "impact": "high",
+        "suggested_sources": ["historical_db", "market_archive"]
+      }
+    ],
+    "hypotheses": [
+      {
+        "hypothesis_id": "hyp_market_volatility",
+        "description": "Market experiencing increased volatility",
+        "probability": 0.65,
+        "confidence": 0.75,
+        "supporting_signals": ["sig_market_001"],
+        "contradicting_signals": ["sig_technical_002"],
+        "reasoning": "Strong market signals suggest upward movement"
+      }
+    ],
+    "counterfactuals": [
+      {
+        "counterfactual_id": "cf_technical_reversal",
+        "description": "If technical signal showed positive value",
+        "scenario": "signal_change",
+        "impact": {
+          "confidence_change": 0.15,
+          "hypothesis_change": []
+        },
+        "conditions": ["Technical indicator recalculation"]
+      }
+    ],
+    "timestamp": "2024-01-24T10:31:00Z",
+    "analysis_metadata": {
+      "model_version": "v2.1.0",
+      "processing_time_ms": 245,
+      "signals_analyzed": 3,
+      "warnings": []
+    }
+  },
+  "GeminiFunctionCalls": {
+    "request_more_evidence": {
+      "function_name": "request_more_evidence",
+      "parameters": {
+        "evidence_types": ["historical", "external"],
+        "priority": "high",
+        "reason": "Conflicting signals require additional context"
+      },
+      "call_id": "call_20240124_001",
+      "timestamp": "2024-01-24T10:31:00Z"
+    }
+  },
+  "AuditRecord": {
+    "audit_id": "audit_20240124_001",
+    "timestamp": "2024-01-24T10:31:00Z",
+    "action_type": "triage_response",
+    "actor": {
+      "actor_id": "analyst_001",
+      "actor_type": "user",
+      "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
+    },
+    "solana_transaction": {
+      "tx_signature": "5VERv8NMvzbJMEkV8xnrLkEaWRt6p5SXZUTrjvT4T6wu7fGfNdkPKkapz8v6Nqdksnmbi11WiKSmg8qpB4bzfN2",
+      "status": "confirmed",
+      "block_time": 1706094660,
+      "slot": 250000000,
+      "fee": 5000,
+      "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    "badge_requirement": {
+      "required": true,
+      "badge_type": "analyst",
+      "criteria": {
+        "min_confidence": 0.7,
+        "min_experience_level": "mid",
+        "required_permissions": ["triage_access", "signal_view"]
+      },
+      "badge_id": "badge_analyst_20240124_001",
+      "badge_verified": true,
+      "verification_tx": "4VERv8NMvzbJMEkV8xnrLkEaWRt6p5SXZUTrjvT4T6wu7fGfNdkPKkapz8v6Nqdksnmbi11WiKSmg8qpB4bzfN3"
+    },
+    "metadata": {
+      "request_id": "triage_20240124_001",
+      "ip_address": "192.168.1.100",
+      "user_agent": "Mozilla/5.0...",
+      "session_id": "session_20240124_001"
+    }
+  }
+}
+

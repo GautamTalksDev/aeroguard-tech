@@ -1,0 +1,23 @@
+{
+  "name": "aero-guard-solana-demo",
+  "version": "1.0.0",
+  "description": "Solana Token Extensions Transfer Hook Demo",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "setup-whitelist": "tsx setup_whitelist.ts",
+    "attempt-transfer": "tsx attempt_transfer.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.87.6",
+    "@solana/spl-token": "^0.3.9",
+    "bs58": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
+
