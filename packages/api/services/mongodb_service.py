@@ -4,13 +4,18 @@ MongoDB Service with Atlas Vector Search, Change Streams, TTL, and Time-Series C
 import os
 import asyncio
 from typing import Dict, List, Any, Optional, AsyncIterator
+<<<<<<< HEAD
 from datetime import datetime, timedelta, timezone
+=======
+from datetime import datetime, timedelta
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase, AsyncIOMotorCollection
 from pymongo import ASCENDING, DESCENDING
 from pymongo.errors import CollectionInvalid, OperationFailure
 import json
 
 class MongoDBService:
+<<<<<<< HEAD
     def __init__(self):
         # Load from core config module
         from core.config import config
@@ -92,6 +97,62 @@ class MongoDBService:
                     pass
                 self.client = None
             self.db = None
+=======
+    # Mock data storage - shared across instances for consistent demo/test state
+    _mock_data = {
+        "incidents": [],
+        "decisions": [],
+        "audit": [],
+        "signals": [],
+        "signals_ts": [],
+        "decision_log": [],
+        "time_series": [],
+        "vector_embeddings": {}
+    }
+
+    def __init__(self):
+        self.uri = os.getenv("MONGODB_URI", "")
+        self.db_name = os.getenv("MONGODB_DB", "aeroguard")
+        
+        # Respect environment variable for mock mode
+        self.use_mock = os.getenv("USE_MOCK_MONGODB", "false").lower() == "true"
+        # If in DEMO mode and no URI is provided, default to mock
+        if os.getenv("MODE", "DEMO") == "DEMO" and not self.uri:
+            self.use_mock = True
+            
+        self.client: Optional[AsyncIOMotorClient] = None
+        self.db: Optional[AsyncIOMotorDatabase] = None
+        
+        if self.use_mock:
+            print("MongoDB Service: Initialized in MOCK mode")
+    
+    async def connect(self):
+        """Connect to MongoDB Atlas with optimized settings"""
+        if self.use_mock:
+            print("MongoDB Service: Skipping real connection (MOCK mode active)")
+            return
+            
+        # Optimized connection settings - FAIL FAST
+        self.client = AsyncIOMotorClient(
+            self.uri,
+            serverSelectionTimeoutMS=5000,  # 5 seconds max for selection
+            connectTimeoutMS=5000,      # 5 seconds max for connection
+            socketTimeoutMS=5000,       # 5 seconds max for socket
+            maxPoolSize=50,
+            minPoolSize=1,              # Don't force min pool creation on startup
+            maxIdleTimeMS=45000,
+            retryWrites=True,
+            retryReads=True,
+            uuidRepresentation='standard'
+        )
+        # Try to ping with strict timeout - Raise exception if fails
+        await asyncio.wait_for(
+            self.client.admin.command('ping'),
+            timeout=5.0
+        )
+        self.db = self.client[self.db_name]
+        print("✅ MongoDB Atlas connected successfully")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     async def disconnect(self):
         """Disconnect from MongoDB"""
@@ -121,39 +182,54 @@ class MongoDBService:
     
     async def initialize_collections(self):
         """Initialize all required collections with proper configurations"""
+<<<<<<< HEAD
         if self.use_mock or self.db is None:
             # Initialize mock collections
             if not hasattr(self, '_mock_data') or self._mock_data is None:
                 self._mock_data = {}
+=======
+        if self.use_mock:
+            # Initialize mock collections
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             self._mock_data["incidents"] = []
             self._mock_data["decisions"] = []
             self._mock_data["audit"] = []
             self._mock_data["signals_ts"] = []
             self._mock_data["decision_log"] = []
+<<<<<<< HEAD
             self._mock_data["decision_bundles"] = []
             self._mock_data["signals"] = []
             self._mock_data["time_series"] = []
             if "vector_embeddings" not in self._mock_data:
                 self._mock_data["vector_embeddings"] = {}
             print("ℹ️  MongoDB mock mode: collections initialized")
+=======
+            print("MongoDB mock mode: collections initialized")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             return
         
         # Check if db is available
         if self.db is None:
             print("[WARN] MongoDB db is None, falling back to mock mode")
             self.use_mock = True
+<<<<<<< HEAD
             if not hasattr(self, '_mock_data') or self._mock_data is None:
                 self._mock_data = {}
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             self._mock_data["incidents"] = []
             self._mock_data["decisions"] = []
             self._mock_data["audit"] = []
             self._mock_data["signals_ts"] = []
             self._mock_data["decision_log"] = []
+<<<<<<< HEAD
             self._mock_data["decision_bundles"] = []
             self._mock_data["signals"] = []
             self._mock_data["time_series"] = []
             if "vector_embeddings" not in self._mock_data:
                 self._mock_data["vector_embeddings"] = {}
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             return
         
         try:
@@ -325,7 +401,11 @@ class MongoDBService:
     
     async def insert_decision(self, decision: Dict[str, Any]) -> str:
         """Insert decision with TTL"""
+<<<<<<< HEAD
         decision["created_at"] = datetime.now(timezone.utc)
+=======
+        decision["created_at"] = datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if self.use_mock or self.db is None:
             decision["_id"] = f"mock_{len(self._mock_data['decisions'])}"
@@ -337,6 +417,7 @@ class MongoDBService:
     
     async def insert_signal(self, signal: Dict[str, Any]) -> str:
         """Insert signal with TTL"""
+<<<<<<< HEAD
         # Preserve original timestamp if provided, otherwise use current time
         if "timestamp" not in signal:
             signal["timestamp"] = datetime.now(timezone.utc)
@@ -362,17 +443,32 @@ class MongoDBService:
             signal["_id"] = signal_id
             signal["signal_id"] = signal_id
             self._mock_data["signals"].append(signal.copy())
+=======
+        signal["timestamp"] = datetime.utcnow()
+        
+        if self.use_mock or self.db is None:
+            signal["_id"] = f"mock_{len(self._mock_data['signals'])}"
+            self._mock_data["signals"].append(signal)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             # Also add to time-series mock
             ts_signal = {
                 "timestamp": signal["timestamp"],
                 "meta": {
+<<<<<<< HEAD
                     "signal_id": signal_id,
+=======
+                    "signal_id": signal.get("signal_id", signal["_id"]),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "signal_type": signal.get("signal_type", "unknown")
                 },
                 "value": signal.get("value", 0)
             }
             self._mock_data["signals_ts"].append(ts_signal)
+<<<<<<< HEAD
             return signal_id
+=======
+            return signal["_id"]
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         # Insert into raw signals collection (with TTL)
         result = await self.db["signals"].insert_one(signal)
@@ -393,6 +489,7 @@ class MongoDBService:
     
     async def insert_incident(self, incident: Dict[str, Any]) -> str:
         """Insert incident"""
+<<<<<<< HEAD
         incident.setdefault("created_at", datetime.now(timezone.utc))
         
         if self.use_mock or self.db is None:
@@ -405,6 +502,14 @@ class MongoDBService:
             incident["_id"] = f"inc_{len(self._mock_data['incidents'])}"
             self._mock_data["incidents"].append(incident)
             return incident.get("incident_id", incident["_id"])
+=======
+        incident.setdefault("created_at", datetime.utcnow())
+        
+        if self.use_mock or self.db is None:
+            incident["_id"] = f"inc_{len(self._mock_data['incidents'])}"
+            self._mock_data["incidents"].append(incident)
+            return incident["_id"]
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         result = await self.db["incidents"].insert_one(incident)
         return str(result.inserted_id)
@@ -431,7 +536,11 @@ class MongoDBService:
                 "$set": {
                     "embedding": embedding,
                     "embedding_text": embedding_text,
+<<<<<<< HEAD
                     "embedding_updated_at": datetime.now(timezone.utc)
+=======
+                    "embedding_updated_at": datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 }
             }
         )
@@ -584,7 +693,11 @@ class MongoDBService:
     
     async def insert_decision_bundle(self, bundle: Dict[str, Any]) -> str:
         """Insert decision bundle into decision_log collection"""
+<<<<<<< HEAD
         bundle.setdefault("timestamp", datetime.now(timezone.utc).isoformat())
+=======
+        bundle.setdefault("timestamp", datetime.utcnow().isoformat())
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if self.use_mock:
             bundle["_id"] = bundle.get("bundle_id", f"bundle_{len(self._mock_data['decision_log'])}")
@@ -616,6 +729,7 @@ class MongoDBService:
         limit: int = 50
     ) -> List[Dict[str, Any]]:
         """Get all decision bundles for an incident, sorted by timestamp (newest first)"""
+<<<<<<< HEAD
         if self.use_mock or self.db is None:
             # Check both decision_bundles and decision_log in mock data
             bundles = []
@@ -653,6 +767,21 @@ class MongoDBService:
         except Exception as e:
             print(f"Warning: Error querying decision_log collection: {e}")
             return []
+=======
+        if self.use_mock:
+            bundles = [
+                bundle for bundle in self._mock_data["decision_log"]
+                if bundle.get("incident_id") == incident_id
+            ]
+            bundles.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
+            return bundles[:limit]
+        
+        cursor = self.db["decision_log"].find(
+            {"incident_id": incident_id}
+        ).sort("timestamp", DESCENDING).limit(limit)
+        bundles = await cursor.to_list(length=limit)
+        return bundles
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     async def update_decision_bundle(
         self,
@@ -696,7 +825,11 @@ class MongoDBService:
     
     async def insert_audit_record(self, audit: Dict[str, Any]) -> str:
         """Insert audit record"""
+<<<<<<< HEAD
         audit.setdefault("timestamp", datetime.now(timezone.utc))
+=======
+        audit.setdefault("timestamp", datetime.utcnow())
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if self.use_mock:
             audit["_id"] = f"audit_{len(self._mock_data['audit'])}"
@@ -708,7 +841,11 @@ class MongoDBService:
     
     async def insert_timeseries_metric(self, metric: Dict[str, Any]):
         """Insert time-series metric"""
+<<<<<<< HEAD
         metric["timestamp"] = datetime.now(timezone.utc)
+=======
+        metric["timestamp"] = datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         metric["metadata"] = metric.get("metadata", {})
         
         if self.use_mock:
@@ -778,7 +915,11 @@ class MongoDBService:
             "text": text,
             "embedding": embedding,
             "metadata": metadata,
+<<<<<<< HEAD
             "created_at": datetime.now(timezone.utc)
+=======
+            "created_at": datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
         
         if self.use_mock:
@@ -804,9 +945,15 @@ class MongoDBService:
                 yield {
                     "operationType": "insert",
                     "fullDocument": {
+<<<<<<< HEAD
                         "_id": f"mock_change_{datetime.now(timezone.utc).timestamp()}",
                         "collection": collection,
                         "timestamp": datetime.now(timezone.utc).isoformat()
+=======
+                        "_id": f"mock_change_{datetime.utcnow().timestamp()}",
+                        "collection": collection,
+                        "timestamp": datetime.utcnow().isoformat()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     }
                 }
         
@@ -825,7 +972,11 @@ class MongoDBService:
         if self.use_mock:
             return sorted(
                 self._mock_data["decisions"],
+<<<<<<< HEAD
                 key=lambda x: x.get("created_at", datetime.now(timezone.utc)),
+=======
+                key=lambda x: x.get("created_at", datetime.utcnow()),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 reverse=True
             )[:limit]
         
@@ -837,7 +988,11 @@ class MongoDBService:
         if self.use_mock:
             return sorted(
                 self._mock_data["signals"],
+<<<<<<< HEAD
                 key=lambda x: x.get("timestamp", datetime.now(timezone.utc)),
+=======
+                key=lambda x: x.get("timestamp", datetime.utcnow()),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 reverse=True
             )[:limit]
         
@@ -863,7 +1018,11 @@ class MongoDBService:
         if self.use_mock:
             return [
                 m for m in self._mock_data["time_series"]
+<<<<<<< HEAD
                 if start_time <= m.get("timestamp", datetime.now(timezone.utc)) <= end_time
+=======
+                if start_time <= m.get("timestamp", datetime.utcnow()) <= end_time
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             ]
         
         cursor = self.db["metrics"].find(query).sort("timestamp", ASCENDING)

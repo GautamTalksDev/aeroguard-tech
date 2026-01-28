@@ -18,10 +18,16 @@ except ImportError:
 
 class SolanaService:
     def __init__(self):
+<<<<<<< HEAD
         from core.config import config
         self.rpc_url = config.SOLANA_RPC_URL
         self.network = config.SOLANA_NETWORK
         self.use_mock = not config.should_use_real_solana()
+=======
+        self.rpc_url = os.getenv("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
+        self.network = os.getenv("SOLANA_NETWORK", "mainnet-beta")
+        self.use_mock = os.getenv("USE_MOCK_SOLANA", "true").lower() == "true"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if not self.use_mock and SOLANA_AVAILABLE:
             try:
@@ -39,6 +45,7 @@ class SolanaService:
         self._mock_transactions = []
     
     async def health_check(self) -> Dict[str, Any]:
+<<<<<<< HEAD
         """Health check that never hangs - strict timeout"""
         import asyncio
         
@@ -57,6 +64,14 @@ class SolanaService:
             return {"status": "connected", "available": True, "version": str(version)}
         except asyncio.TimeoutError:
             return {"status": "timeout", "available": False, "error": "Connection timeout"}
+=======
+        if self.use_mock:
+            return {"status": "mock", "available": True}
+        
+        try:
+            version = await self.client.get_version()
+            return {"status": "connected", "available": True, "version": str(version)}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         except Exception as e:
             return {"status": "error", "available": False, "error": str(e)}
     

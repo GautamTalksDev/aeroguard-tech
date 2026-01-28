@@ -4,7 +4,11 @@ Triage API Endpoints with strict schema validation
 from fastapi import APIRouter, HTTPException, Body
 from typing import Dict, Any
 from pydantic import BaseModel
+<<<<<<< HEAD
 from datetime import datetime, timezone
+=======
+from datetime import datetime
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 from services.gemini_service import GeminiService
 from services.mongodb_service import MongoDBService
@@ -23,11 +27,14 @@ from schemas.validator import (
 from schemas.schemas import EXAMPLE_REGISTRY
 
 from services.audit_service import AuditService
+<<<<<<< HEAD
 # Import WebSocket manager for real-time updates
 try:
     from routers.websocket import manager as ws_manager
 except ImportError:
     ws_manager = None
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 router = APIRouter()
 
@@ -46,6 +53,7 @@ async def ingest_signal(signal: Dict[str, Any] = Body(...)):
     Strictly validates against SignalIngest schema
     """
     try:
+<<<<<<< HEAD
         # Extract only the fields that are in the schema to avoid validation errors
         # This allows extra fields in the request but only validates the schema fields
         schema_fields = {
@@ -82,6 +90,27 @@ async def ingest_signal(signal: Dict[str, Any] = Body(...)):
         except Exception as audit_error:
             # Log audit error but don't fail the request
             print(f"[WARN] Failed to create audit record for signal {signal_id}: {audit_error}")
+=======
+        validate_signal_ingest(signal)
+        
+        # Store signal
+        signal_id = await mongodb_service.insert_signal(signal)
+        
+        # Create audit record
+        # Create audit record
+        await audit_service.log_action(
+            action_type="signal_ingest",
+            actor={"actor_id": signal.get("source", "unknown"), "actor_type": "external", "role": "system"},
+            description=f"Signal ingested from {signal.get('source')} (Type: {signal.get('type')})",
+            resource_id=signal_id,
+            resource_type="signal",
+            metadata={
+                "signal_type": signal.get("type"),
+                "ip_address": "0.0.0.0"
+            }
+        )
+        
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         return {
             "status": "success",
@@ -98,6 +127,7 @@ async def ingest_signal(signal: Dict[str, Any] = Body(...)):
             }
         )
     except Exception as e:
+<<<<<<< HEAD
         # Log full error details for debugging
         import traceback
         error_trace = traceback.format_exc()
@@ -107,6 +137,12 @@ async def ingest_signal(signal: Dict[str, Any] = Body(...)):
 
 
 @router.post("/request")
+=======
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/triage/request")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 async def triage_request(request: Dict[str, Any] = Body(...)):
     """
     Process triage request with competing signals using Gemini Triage Agent
@@ -161,6 +197,7 @@ async def triage_request(request: Dict[str, Any] = Body(...)):
             "hypotheses": hypotheses,
             "missing_evidence": triage_response.get("missing_evidence", []),
             "analysis_metadata": triage_response.get("analysis_metadata", {}),
+<<<<<<< HEAD
             "created_at": datetime.now(timezone.utc).isoformat(),
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "embedding_text": f"{title} {primary_hypothesis.get('reasoning', '')}",
@@ -168,12 +205,18 @@ async def triage_request(request: Dict[str, Any] = Body(...)):
             "key_signals": [s.get("signal_id") for s in request.get("signals", [])[:10]],
             # Track source dataset if available in signal metadata
             "source_dataset": request.get("signals", [{}])[0].get("metadata", {}).get("dataset", "unknown") if request.get("signals") else "unknown"
+=======
+            "created_at": datetime.utcnow().isoformat(),
+            "updated_at": datetime.utcnow().isoformat(),
+            "embedding_text": f"{title} {primary_hypothesis.get('reasoning', '')}"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
         
         # Insert incident - this will trigger ChangeStreamService -> WebSocket broadcast
         incident_id = await mongodb_service.insert_incident(incident_data)
         triage_response["incident_id"] = incident_id
         
+<<<<<<< HEAD
         # Generate audio announcement
         from utils.audio_announcement import generate_incident_audio
         audio_info = await generate_incident_audio(incident_id, incident_data)
@@ -196,6 +239,8 @@ async def triage_request(request: Dict[str, Any] = Body(...)):
             except Exception as e:
                 print(f"[WARN] Failed to broadcast incident_created from triage: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         # Log Triage Run
         await audit_service.log_action(
             action_type="triage_run",
@@ -213,6 +258,11 @@ async def triage_request(request: Dict[str, Any] = Body(...)):
         
         return triage_response
         
+<<<<<<< HEAD
+=======
+        return triage_response
+        
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     except SchemaValidationError as e:
         raise HTTPException(
             status_code=422,

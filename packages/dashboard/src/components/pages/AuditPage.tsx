@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react'
 import AuditTimeline from '../audit/AuditTimeline'
 import axios from 'axios'
@@ -63,6 +64,13 @@ export default function AuditPage() {
           onExport={handleExport}
         />
       </div>
+=======
+export default function AuditPage() {
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold mb-4">Audit Trail</h1>
+      <p className="text-muted-foreground">Audit trail page - Coming soon</p>
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     </div>
   )
 }

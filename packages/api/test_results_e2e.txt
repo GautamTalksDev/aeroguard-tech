@@ -1,0 +1,331 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\gauta\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api
+configfile: pytest.ini
+plugins: anyio-4.9.0, asyncio-1.1.0, cov-7.0.0, xprocess-1.0.2
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_e2e.py::test_health_endpoint_performance PASSED               [ 14%]
+tests/test_e2e.py::test_ready_endpoint_dependency_status FAILED          [ 28%]
+tests/test_e2e.py::test_create_and_retrieve_incident FAILED              [ 42%]
+tests/test_e2e.py::test_websocket_real_time_events FAILED                [ 57%]
+tests/test_e2e.py::test_triage_endpoint_and_audit FAILED                 [ 71%]
+tests/test_e2e.py::test_elevenlabs_audio_endpoint FAILED                 [ 85%]
+tests/test_e2e.py::test_solana_endpoint PASSED                           [100%]
+
+================================== FAILURES ===================================
+____________________ test_ready_endpoint_dependency_status ____________________
+
+    @pytest.mark.asyncio
+    async def test_ready_endpoint_dependency_status():
+        """Test /ready returns dependency status"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL) as client:
+            response = await client.get("/ready")
+    
+>           assert response.status_code == 200, "Ready endpoint should return 200"
+E           AssertionError: Ready endpoint should return 200
+E           assert 500 == 200
+E            +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests\test_e2e.py:40: AssertionError
+______________________ test_create_and_retrieve_incident ______________________
+
+    @pytest.mark.asyncio
+    async def test_create_and_retrieve_incident():
+        """Test POST create incident -> GET incidents includes it"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
+            # Create incident
+            incident_data = {
+                "title": f"E2E Test Incident {datetime.utcnow().timestamp()}",
+                "description": "End-to-end test incident",
+                "type": "test",
+                "source": "e2e_test",
+                "severity": "high",
+                "status": "new",
+                "location": {
+                    "latitude": 45.4215,
+                    "longitude": -75.6972
+                }
+            }
+    
+            create_response = await client.post("/api/v1/incidents", json=incident_data)
+>           assert create_response.status_code == 201, f"Failed to create incident: {create_response.text}"
+E           AssertionError: Failed to create incident: 
+E           assert 307 == 201
+E            +  where 307 = <Response [307 Temporary Redirect]>.status_code
+
+tests\test_e2e.py:76: AssertionError
+_______________________ test_websocket_real_time_events _______________________
+
+    @pytest.mark.asyncio
+    async def test_websocket_real_time_events():
+        """Test WS connects; when incident created, WS receives event within 1s"""
+        incident_id = None
+        event_received = False
+        event_time = None
+        create_time = None
+    
+        try:
+>           async with websockets.connect(WS_URL, timeout=TIMEOUT) as ws:
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_e2e.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\websockets\asyncio\client.py:587: in __aenter__
+    return await self
+           ^^^^^^^^^^
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\websockets\asyncio\client.py:541: in __await_impl__
+    self.connection = await self.create_connection()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <websockets.asyncio.client.connect object at 0x000001EDB468B770>
+
+    async def create_connection(self) -> ClientConnection:
+        """Create TCP or Unix connection."""
+        loop = asyncio.get_running_loop()
+        kwargs = self.connection_kwargs.copy()
+    
+        ws_uri = parse_uri(self.uri)
+    
+        proxy = self.proxy
+        if kwargs.get("unix", False):
+            proxy = None
+        if kwargs.get("sock") is not None:
+            proxy = None
+        if proxy is True:
+            proxy = get_proxy(ws_uri)
+    
+        def factory() -> ClientConnection:
+            return self.protocol_factory(ws_uri)
+    
+        if ws_uri.secure:
+            kwargs.setdefault("ssl", True)
+            kwargs.setdefault("server_hostname", ws_uri.host)
+            if kwargs.get("ssl") is None:
+                raise ValueError("ssl=None is incompatible with a wss:// URI")
+        else:
+            if kwargs.get("ssl") is not None:
+                raise ValueError("ssl argument is incompatible with a ws:// URI")
+    
+        if kwargs.pop("unix", False):
+            _, connection = await loop.create_unix_connection(factory, **kwargs)
+        elif proxy is not None:
+            proxy_parsed = parse_proxy(proxy)
+            if proxy_parsed.scheme[:5] == "socks":
+                # Connect to the server through the proxy.
+                sock = await connect_socks_proxy(
+                    proxy_parsed,
+                    ws_uri,
+                    local_addr=kwargs.pop("local_addr", None),
+                )
+                # Initialize WebSocket connection via the proxy.
+                _, connection = await loop.create_connection(
+                    factory,
+                    sock=sock,
+                    **kwargs,
+                )
+            elif proxy_parsed.scheme[:4] == "http":
+                # Split keyword arguments between the proxy and the server.
+                all_kwargs, proxy_kwargs, kwargs = kwargs, {}, {}
+                for key, value in all_kwargs.items():
+                    if key.startswith("ssl") or key == "server_hostname":
+                        kwargs[key] = value
+                    elif key.startswith("proxy_"):
+                        proxy_kwargs[key[6:]] = value
+                    else:
+                        proxy_kwargs[key] = value
+                # Validate the proxy_ssl argument.
+                if proxy_parsed.scheme == "https":
+                    proxy_kwargs.setdefault("ssl", True)
+                    if proxy_kwargs.get("ssl") is None:
+                        raise ValueError(
+                            "proxy_ssl=None is incompatible with an https:// proxy"
+                        )
+                else:
+                    if proxy_kwargs.get("ssl") is not None:
+                        raise ValueError(
+                            "proxy_ssl argument is incompatible with an http:// proxy"
+                        )
+                # Connect to the server through the proxy.
+                transport = await connect_http_proxy(
+                    proxy_parsed,
+                    ws_uri,
+                    user_agent_header=self.user_agent_header,
+                    **proxy_kwargs,
+                )
+                # Initialize WebSocket connection via the proxy.
+                connection = factory()
+                transport.set_protocol(connection)
+                ssl = kwargs.pop("ssl", None)
+                if ssl is True:
+                    ssl = ssl_module.create_default_context()
+                if ssl is not None:
+                    new_transport = await loop.start_tls(
+                        transport, connection, ssl, **kwargs
+                    )
+                    assert new_transport is not None  # help mypy
+                    transport = new_transport
+                connection.connection_made(transport)
+            else:
+                raise AssertionError("unsupported proxy")
+        else:
+            # Connect to the server directly.
+            if kwargs.get("sock") is None:
+                kwargs.setdefault("host", ws_uri.host)
+                kwargs.setdefault("port", ws_uri.port)
+            # Initialize WebSocket connection.
+>           _, connection = await loop.create_connection(factory, **kwargs)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseEventLoop.create_connection() got an unexpected keyword argument 'timeout'
+
+C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\websockets\asyncio\client.py:467: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    @pytest.mark.asyncio
+    async def test_websocket_real_time_events():
+        """Test WS connects; when incident created, WS receives event within 1s"""
+        incident_id = None
+        event_received = False
+        event_time = None
+        create_time = None
+    
+        try:
+            async with websockets.connect(WS_URL, timeout=TIMEOUT) as ws:
+                print("\u2713 WebSocket connected")
+    
+                # Create incident via HTTP
+                async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
+                    incident_data = {
+                        "title": f"WS Test Incident {datetime.utcnow().timestamp()}",
+                        "description": "WebSocket test incident",
+                        "type": "test",
+                        "source": "ws_test",
+                        "severity": "critical",
+                        "status": "new"
+                    }
+    
+                    create_time = time.time()
+                    create_response = await client.post("/api/v1/incidents", json=incident_data)
+                    assert create_response.status_code == 201
+    
+                    created = create_response.json()
+                    incident_id = created.get("incident_id") or created.get("_id")
+                    print(f"\u2713 Created incident: {incident_id}")
+    
+                # Wait for WebSocket event
+                try:
+                    message = await asyncio.wait_for(ws.recv(), timeout=2.0)
+                    event_time = time.time()
+                    data = json.loads(message)
+    
+                    # Check if this is our incident
+                    if data.get("event_type") in ["incident_created", "incidents_created"]:
+                        if data.get("incident_id") == incident_id or (
+                            data.get("data", {}).get("incident_id") == incident_id
+                        ):
+                            event_received = True
+                            latency = (event_time - create_time) * 1000
+                            print(f"\u2713 WebSocket event received in {latency:.2f}ms")
+                            assert latency < 1000, f"Event took {latency:.2f}ms (should be < 1000ms)"
+                except asyncio.TimeoutError:
+                    pytest.fail("WebSocket did not receive event within 2 seconds")
+    
+        except Exception as e:
+>           pytest.fail(f"WebSocket test failed: {str(e)}")
+E           Failed: WebSocket test failed: BaseEventLoop.create_connection() got an unexpected keyword argument 'timeout'
+
+tests\test_e2e.py:146: Failed
+_______________________ test_triage_endpoint_and_audit ________________________
+
+    @pytest.mark.asyncio
+    async def test_triage_endpoint_and_audit():
+        """Test triage endpoint runs and persists; audit entry created"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=10.0) as client:
+            # Create triage request
+            triage_request = {
+                "request_id": f"e2e_test_{datetime.utcnow().timestamp()}",
+                "signals": [
+                    {
+                        "signal_id": "test_sig_1",
+                        "type": "anomaly",
+                        "source": "test",
+                        "timestamp": datetime.utcnow().isoformat(),
+                        "value": 0.8,
+                        "metadata": {}
+                    },
+                    {
+                        "signal_id": "test_sig_2",
+                        "type": "threat",
+                        "source": "test",
+                        "timestamp": datetime.utcnow().isoformat(),
+                        "value": 0.6,
+                        "metadata": {}
+                    }
+                ],
+                "context": {
+                    "domain": "test",
+                    "priority": "high",
+                    "timeframe": "realtime"
+                }
+            }
+    
+            # Run triage
+            triage_response = await client.post("/api/v1/triage/request", json=triage_request)
+>           assert triage_response.status_code == 200, f"Triage failed: {triage_response.text}"
+E           AssertionError: Triage failed: {"detail":"Not Found"}
+E           assert 404 == 200
+E            +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_e2e.py:185: AssertionError
+_______________________ test_elevenlabs_audio_endpoint ________________________
+
+    @pytest.mark.asyncio
+    async def test_elevenlabs_audio_endpoint():
+        """Test ElevenLabs endpoint returns playable audio or URL"""
+        async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
+            # Create a test incident first
+            incident_data = {
+                "title": "Audio Test Incident",
+                "description": "Testing audio generation",
+                "type": "test",
+                "source": "audio_test",
+                "severity": "critical",
+                "status": "new"
+            }
+    
+            create_response = await client.post("/api/v1/incidents", json=incident_data)
+>           assert create_response.status_code == 201
+E           assert 307 == 201
+E            +  where 307 = <Response [307 Temporary Redirect]>.status_code
+
+tests\test_e2e.py:222: AssertionError
+============================== warnings summary ===============================
+tests/test_e2e.py::test_create_and_retrieve_incident
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:63: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "title": f"E2E Test Incident {datetime.utcnow().timestamp()}",
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:157: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "request_id": f"e2e_test_{datetime.utcnow().timestamp()}",
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:163: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+tests/test_e2e.py::test_triage_endpoint_and_audit
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\tests\test_e2e.py:171: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_e2e.py::test_ready_endpoint_dependency_status - AssertionEr...
+FAILED tests/test_e2e.py::test_create_and_retrieve_incident - AssertionError:...
+FAILED tests/test_e2e.py::test_websocket_real_time_events - Failed: WebSocket...
+FAILED tests/test_e2e.py::test_triage_endpoint_and_audit - AssertionError: Tr...
+FAILED tests/test_e2e.py::test_elevenlabs_audio_endpoint - assert 307 == 201
+=================== 5 failed, 2 passed, 4 warnings in 3.14s ===================
+pytest-xprocess reminder::Be sure to terminate the started process by running 'pytest --xkill' if you have not explicitly done so in your fixture with 'xprocess.getinfo(<process_name>).terminate()'.

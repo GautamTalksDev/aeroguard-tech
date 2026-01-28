@@ -9,6 +9,7 @@ import time
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 import httpx
+<<<<<<< HEAD
 """
 OpenRouter API client for LLM calls
 """
@@ -20,6 +21,9 @@ import json
 
 # Import from core.config instead of old config
 from core.config import config
+=======
+from config import config
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 class OpenRouterError(Exception):

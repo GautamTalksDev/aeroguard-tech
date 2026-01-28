@@ -6,11 +6,14 @@ from typing import List, Dict, Any
 from pydantic import BaseModel
 
 from services.mongodb_service import MongoDBService
+<<<<<<< HEAD
 # Import WebSocket manager for real-time updates
 try:
     from routers.websocket import manager as ws_manager
 except ImportError:
     ws_manager = None
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 router = APIRouter()
 mongodb_service = MongoDBService()
@@ -24,6 +27,7 @@ class SignalRequest(BaseModel):
 async def create_signals(request: SignalRequest):
     """Create new signals"""
     signal_ids = []
+<<<<<<< HEAD
     incident_ids = set()
     
     for signal in request.signals:
@@ -47,6 +51,11 @@ async def create_signals(request: SignalRequest):
                 })
         except Exception as e:
             print(f"[WARN] Failed to broadcast signal_created: {e}")
+=======
+    for signal in request.signals:
+        signal_id = await mongodb_service.insert_signal(signal)
+        signal_ids.append(signal_id)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     return {"signal_ids": signal_ids, "count": len(signal_ids)}
 

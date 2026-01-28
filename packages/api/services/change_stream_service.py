@@ -4,7 +4,11 @@ Falls back to polling if Change Streams unavailable
 """
 import asyncio
 from typing import Dict, Any, AsyncIterator, Optional, Callable
+<<<<<<< HEAD
 from datetime import datetime, timezone
+=======
+from datetime import datetime
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 from services.mongodb_service import MongoDBService
 
 class ChangeStreamService:
@@ -13,8 +17,13 @@ class ChangeStreamService:
         self.watching = False
         self.use_polling = False
         self.last_poll_times = {
+<<<<<<< HEAD
             "incidents": datetime.now(timezone.utc),
             "audit": datetime.now(timezone.utc)
+=======
+            "incidents": datetime.utcnow(),
+            "audit": datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
         self._poll_task = None
     
@@ -33,10 +42,13 @@ class ChangeStreamService:
         # Try Change Streams first
         if not self.mongodb.use_mock:
             try:
+<<<<<<< HEAD
                 # Check if db is available before testing
                 if self.mongodb.db is None:
                     raise Exception("MongoDB db is None")
                 
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 # Test if change streams work by creating a watch cursor
                 # Just test if the method exists and can be called
                 test_collection = self.mongodb.db["incidents"]
@@ -57,8 +69,13 @@ class ChangeStreamService:
                 print(f"Change Streams not available, using polling: {e}")
                 self.use_polling = True
                 # If MongoDB is hanging, force mock mode
+<<<<<<< HEAD
                 if isinstance(e, asyncio.TimeoutError) or "None" in str(e):
                     print("MongoDB timeout or None detected, forcing mock mode")
+=======
+                if isinstance(e, asyncio.TimeoutError):
+                    print("MongoDB timeout detected, forcing mock mode")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     self.mongodb.use_mock = True
         else:
             # Mock mode always uses polling
@@ -100,6 +117,7 @@ class ChangeStreamService:
     async def _watch_change_stream(self, collection_name: str) -> AsyncIterator[Dict[str, Any]]:
         """Watch collection using Change Streams"""
         try:
+<<<<<<< HEAD
             # Check if db is available
             if self.mongodb.use_mock or self.mongodb.db is None:
                 # Fallback to polling if in mock mode or db is None
@@ -108,6 +126,8 @@ class ChangeStreamService:
                     yield event
                 return
             
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             collection = self.mongodb.db[collection_name]
             pipeline = [{"$match": {"operationType": {"$in": ["insert", "update", "replace"]}}}]
             change_stream = collection.watch(
@@ -129,7 +149,11 @@ class ChangeStreamService:
     
     async def _poll_collection(self, collection_name: str) -> AsyncIterator[Dict[str, Any]]:
         """Poll collection for changes (fallback)"""
+<<<<<<< HEAD
         last_time = self.last_poll_times.get(collection_name, datetime.now(timezone.utc))
+=======
+        last_time = self.last_poll_times.get(collection_name, datetime.utcnow())
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         while self.watching:
             try:
@@ -169,10 +193,13 @@ class ChangeStreamService:
                                 if event:
                                     yield event
                 else:
+<<<<<<< HEAD
                     if self.mongodb.db is None:
                         # If db is None, skip database query
                         await asyncio.sleep(2)
                         continue
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     collection = self.mongodb.db[collection_name]
                     cursor = collection.find(query).sort("_id", -1).limit(10)
                     docs = await cursor.to_list(length=10)
@@ -183,7 +210,11 @@ class ChangeStreamService:
                             yield event
                 
                 # Update last poll time
+<<<<<<< HEAD
                 self.last_poll_times[collection_name] = datetime.now(timezone.utc)
+=======
+                self.last_poll_times[collection_name] = datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 
                 # Wait before next poll
                 await asyncio.sleep(2)  # Poll every 2 seconds
@@ -218,7 +249,11 @@ class ChangeStreamService:
             "collection": collection_name,
             "document_id": str(doc_id) if doc_id else None,
             "operation": operation_type,
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "data": document
         }
     
@@ -238,7 +273,11 @@ class ChangeStreamService:
             "collection": collection_name,
             "document_id": str(doc_id) if doc_id else None,
             "operation": operation,
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "data": document
         }
 

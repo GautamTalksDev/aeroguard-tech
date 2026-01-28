@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -263,3 +264,14 @@ export default function SettingsPage() {
     </div>
   )
 }
+=======
+export default function SettingsPage() {
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold mb-4">Settings</h1>
+      <p className="text-muted-foreground">Settings page - Coming soon</p>
+    </div>
+  )
+}
+
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019

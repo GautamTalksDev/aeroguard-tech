@@ -1,9 +1,17 @@
 import time
 import uuid
+<<<<<<< HEAD
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi import Request, Response
 from core.logging import logger
 from core.metrics import metrics
+=======
+import logging
+from starlette.middleware.base import BaseHTTPMiddleware
+from fastapi import Request, Response
+
+logger = logging.getLogger("api.middleware")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
@@ -19,6 +27,7 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         
         # Calculate duration
+<<<<<<< HEAD
         latency_ms = (time.time() - start_time) * 1000
         
         # Add headers to response
@@ -39,5 +48,12 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         # Record metrics
         route = f"{request.method} {request.url.path}"
         metrics.record_request(route, response.status_code, latency_ms)
+=======
+        process_time = (time.time() - start_time) * 1000
+        
+        # Add headers to response
+        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Process-Time"] = f"{process_time:.2f}ms"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         return response

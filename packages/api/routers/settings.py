@@ -4,6 +4,7 @@ Settings API Endpoints - Configuration and Connectivity Tests
 import os
 from fastapi import APIRouter, HTTPException
 from typing import Dict, Any
+<<<<<<< HEAD
 from core.config import config
 
 router = APIRouter()
@@ -26,6 +27,17 @@ def get_solana_service():
     if not hasattr(get_solana_service, '_instance'):
         get_solana_service._instance = SolanaService()
     return get_solana_service._instance
+=======
+from services.mongodb_service import MongoDBService
+from services.gemini_service import GeminiService
+from services.solana_service import SolanaService
+
+router = APIRouter()
+
+mongodb_service = MongoDBService()
+gemini_service = GeminiService()
+solana_service = SolanaService()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 @router.get("/config")
@@ -33,20 +45,28 @@ async def get_config():
     """
     Get current configuration (non-secret values only)
     """
+<<<<<<< HEAD
     mongodb_service = get_mongodb_service()
     gemini_service = get_gemini_service()
     solana_service = get_solana_service()
     
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     return {
         "environment": os.getenv("ENVIRONMENT", "development"),
         "version": "1.0.0",
         "services": {
             "mongodb": {
+<<<<<<< HEAD
                 "enabled": not mongodb_service.use_mock and mongodb_service.db is not None,
+=======
+                "enabled": not mongodb_service.use_mock,
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "database": mongodb_service.db_name if mongodb_service.db_name else "aeroguard"
             },
             "gemini": {
                 "enabled": not gemini_service.use_mock,
+<<<<<<< HEAD
                 "model": gemini_service.model_name if hasattr(gemini_service, 'model_name') else "gemini-1.5-flash"
             },
             "openrouter": {
@@ -59,13 +79,31 @@ async def get_config():
             "solana": {
                 "enabled": not solana_service.use_mock,
                 "network": config.SOLANA_NETWORK
+=======
+                "model": gemini_service.model_name if gemini_service.model_name else "gemini-pro"
+            },
+            "openrouter": {
+                "enabled": os.getenv("OPENROUTER_API_KEY") is not None and os.getenv("USE_MOCK_OPENROUTER", "true").lower() != "true",
+                "model": os.getenv("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet")
+            },
+            "elevenlabs": {
+                "enabled": os.getenv("ELEVENLABS_API_KEY") is not None and os.getenv("USE_MOCK_ELEVENLABS", "true").lower() != "true"
+            },
+            "solana": {
+                "enabled": not solana_service.use_mock,
+                "network": os.getenv("SOLANA_NETWORK", "devnet")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             },
             "snowflake": {
                 "enabled": False  # Not implemented yet
             }
         },
         "features": {
+<<<<<<< HEAD
             "real_embeddings": config.USE_REAL_EMBEDDINGS,
+=======
+            "real_embeddings": os.getenv("USE_REAL_EMBEDDINGS", "false").lower() == "true",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "websocket": True  # Always enabled
         }
     }
@@ -95,7 +133,10 @@ async def test_service(service: str):
 async def test_mongodb() -> Dict[str, Any]:
     """Test MongoDB connectivity"""
     try:
+<<<<<<< HEAD
         mongodb_service = get_mongodb_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         health = await mongodb_service.health_check()
         if health.get("status") == "connected":
             return {
@@ -115,19 +156,29 @@ async def test_mongodb() -> Dict[str, Any]:
                 "details": {"mock_mode": mongodb_service.use_mock}
             }
     except Exception as e:
+<<<<<<< HEAD
         mongodb_service = get_mongodb_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "service": "mongodb",
             "status": "fail",
             "message": str(e),
+<<<<<<< HEAD
             "details": {"mock_mode": mongodb_service.use_mock if mongodb_service else True}
+=======
+            "details": {"mock_mode": mongodb_service.use_mock}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
 
 
 async def test_gemini() -> Dict[str, Any]:
     """Test Gemini AI connectivity"""
     try:
+<<<<<<< HEAD
         gemini_service = get_gemini_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         health = await gemini_service.health_check()
         if health.get("status") == "connected":
             return {
@@ -135,7 +186,11 @@ async def test_gemini() -> Dict[str, Any]:
                 "status": "pass",
                 "message": "Gemini AI connection successful",
                 "details": {
+<<<<<<< HEAD
                     "model": gemini_service.model_name if hasattr(gemini_service, 'model_name') else "gemini-1.5-flash",
+=======
+                    "model": gemini_service.model_name,
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "mock_mode": gemini_service.use_mock
                 }
             }
@@ -147,12 +202,19 @@ async def test_gemini() -> Dict[str, Any]:
                 "details": {"mock_mode": gemini_service.use_mock}
             }
     except Exception as e:
+<<<<<<< HEAD
         gemini_service = get_gemini_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "service": "gemini",
             "status": "fail",
             "message": str(e),
+<<<<<<< HEAD
             "details": {"mock_mode": gemini_service.use_mock if gemini_service else True}
+=======
+            "details": {"mock_mode": gemini_service.use_mock}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
 
 
@@ -228,7 +290,10 @@ async def test_elevenlabs() -> Dict[str, Any]:
 async def test_solana() -> Dict[str, Any]:
     """Test Solana connectivity"""
     try:
+<<<<<<< HEAD
         solana_service = get_solana_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         health = await solana_service.health_check()
         if health.get("status") == "connected":
             return {
@@ -236,8 +301,13 @@ async def test_solana() -> Dict[str, Any]:
                 "status": "pass",
                 "message": "Solana RPC connection successful",
                 "details": {
+<<<<<<< HEAD
                     "network": config.SOLANA_NETWORK,
                     "rpc_url": config.SOLANA_RPC_URL or "https://api.devnet.solana.com",
+=======
+                    "network": os.getenv("SOLANA_NETWORK", "devnet"),
+                    "rpc_url": os.getenv("SOLANA_RPC_URL", "https://api.devnet.solana.com"),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "mock_mode": solana_service.use_mock
                 }
             }
@@ -249,12 +319,19 @@ async def test_solana() -> Dict[str, Any]:
                 "details": {"mock_mode": solana_service.use_mock}
             }
     except Exception as e:
+<<<<<<< HEAD
         solana_service = get_solana_service()
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "service": "solana",
             "status": "fail",
             "message": str(e),
+<<<<<<< HEAD
             "details": {"mock_mode": solana_service.use_mock if solana_service else True}
+=======
+            "details": {"mock_mode": solana_service.use_mock}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
 
 

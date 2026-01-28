@@ -36,6 +36,7 @@ export function normalizeIncident(data: any): Incident {
   return {
     id: data.incident_id || data.id || `inc_${Date.now()}`,
     title: data.title || 'Untitled Incident',
+<<<<<<< HEAD
     location: (() => {
       // Handle different location formats
       if (data.location) {
@@ -63,6 +64,13 @@ export function normalizeIncident(data: any): Incident {
         label: data.location_label || data.location?.label || 'Unknown'
       }
     })(),
+=======
+    location: data.location || {
+      lat: data.lat || 0,
+      lng: data.lng || 0,
+      label: data.location_label || data.location?.label || 'Unknown'
+    },
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     priorityScore,
     severity,
     confidence: data.confidence !== undefined ? data.confidence : (data.confidence_score || 0.5),

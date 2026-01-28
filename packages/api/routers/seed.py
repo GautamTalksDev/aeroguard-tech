@@ -4,6 +4,7 @@ Seed Data API Endpoints
 from fastapi import APIRouter, HTTPException
 from services.mongodb_service import MongoDBService
 from services.embedding_service import EmbeddingService
+<<<<<<< HEAD
 from datetime import datetime, timedelta, timezone
 import asyncio
 # Import WebSocket manager for real-time updates
@@ -16,6 +17,13 @@ router = APIRouter()
 # Use the same mongodb_service instance as incidents router
 from routers.incidents import get_mongodb_service
 mongodb_service = None  # Will be initialized via get_mongodb_service()
+=======
+from datetime import datetime, timedelta
+import asyncio
+
+router = APIRouter()
+mongodb_service = MongoDBService()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 embedding_service = EmbeddingService()
 
 # Seed data (same as seed_incidents.py)
@@ -27,17 +35,24 @@ SEED_INCIDENTS = [
         "priority_score": 0.75,
         "conflict_score": 0.85,
         "confidence": 0.45,
+<<<<<<< HEAD
         "location": {
             "latitude": 45.4215,
             "longitude": -75.6972,
             "label": "Downtown Ottawa"
         },
         "severity": "high",
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         "signals": [
             {
                 "signal_id": "sig_security_001",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=30)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.9,
                 "source": "security_monitor",
                 "source_trust": 0.95,
@@ -46,7 +61,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_security_002",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=28)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=28)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.85,
                 "source": "security_monitor",
                 "source_trust": 0.95,
@@ -55,7 +74,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_security_003",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=25)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=25)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.8,
                 "source": "intrusion_detection",
                 "source_trust": 0.9,
@@ -64,7 +87,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_ops_001",
                 "signal_type": "operational",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=35)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=35)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": -0.7,
                 "source": "ops_team",
                 "source_trust": 0.85,
@@ -73,7 +100,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_ops_002",
                 "signal_type": "operational",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=32)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=32)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": -0.6,
                 "source": "ops_team",
                 "source_trust": 0.85,
@@ -82,7 +113,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_ops_003",
                 "signal_type": "operational",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=30)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": -0.5,
                 "source": "system_logs",
                 "source_trust": 0.8,
@@ -91,7 +126,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_ops_004",
                 "signal_type": "operational",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=27)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=27)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": -0.4,
                 "source": "system_logs",
                 "source_trust": 0.8,
@@ -100,7 +139,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_ops_005",
                 "signal_type": "operational",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=20)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": -0.3,
                 "source": "ops_team",
                 "source_trust": 0.85,
@@ -123,17 +166,24 @@ SEED_INCIDENTS = [
         "priority_score": 0.5,
         "conflict_score": 0.2,
         "confidence": 0.35,
+<<<<<<< HEAD
         "location": {
             "latitude": 45.3972,
             "longitude": -75.7094,
             "label": "West Ottawa"
         },
         "severity": "medium",
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         "signals": [
             {
                 "signal_id": "sig_market_001",
                 "signal_type": "market",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=2)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.4,
                 "source": "market_data_feed",
                 "source_trust": 0.7,
@@ -142,7 +192,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_market_002",
                 "signal_type": "market",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1, minutes=50)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=50)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.35,
                 "source": "market_data_feed",
                 "source_trust": 0.7,
@@ -151,7 +205,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_market_003",
                 "signal_type": "market",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1, minutes=40)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=40)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.38,
                 "source": "market_analytics",
                 "source_trust": 0.65,
@@ -160,7 +218,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_technical_001",
                 "signal_type": "technical",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1, minutes=30)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=30)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.42,
                 "source": "technical_analysis",
                 "source_trust": 0.75,
@@ -169,7 +231,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_technical_002",
                 "signal_type": "technical",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1, minutes=20)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=20)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.4,
                 "source": "technical_analysis",
                 "source_trust": 0.75,
@@ -178,7 +244,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_sentiment_001",
                 "signal_type": "sentiment",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1, minutes=10)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=10)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.35,
                 "source": "sentiment_engine",
                 "source_trust": 0.6,
@@ -187,7 +257,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_sentiment_002",
                 "signal_type": "sentiment",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(hours=1)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.32,
                 "source": "sentiment_engine",
                 "source_trust": 0.6,
@@ -196,7 +270,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_financial_001",
                 "signal_type": "financial",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=50)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=50)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.38,
                 "source": "financial_data",
                 "source_trust": 0.8,
@@ -225,17 +303,24 @@ SEED_INCIDENTS = [
         "priority_score": 0.65,
         "conflict_score": 0.3,
         "confidence": 0.7,
+<<<<<<< HEAD
         "location": {
             "latitude": 45.4458,
             "longitude": -75.6850,
             "label": "East Ottawa"
         },
         "severity": "high",
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         "signals": [
             {
                 "signal_id": "sig_security_004",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=15)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=15)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.85,
                 "source": "fraud_detection",
                 "source_trust": 0.9,
@@ -244,7 +329,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_security_005",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=14)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=14)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.8,
                 "source": "fraud_detection",
                 "source_trust": 0.9,
@@ -253,7 +342,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_security_006",
                 "signal_type": "security",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=13)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=13)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.75,
                 "source": "wallet_analysis",
                 "source_trust": 0.85,
@@ -262,7 +355,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_financial_002",
                 "signal_type": "financial",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=12)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=12)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.7,
                 "source": "transaction_monitor",
                 "source_trust": 0.8,
@@ -271,7 +368,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_financial_003",
                 "signal_type": "financial",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=11)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=11)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.65,
                 "source": "transaction_monitor",
                 "source_trust": 0.8,
@@ -280,7 +381,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_custom_001",
                 "signal_type": "custom",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=10)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.8,
                 "source": "source_reputation_db",
                 "source_trust": 0.4,
@@ -289,7 +394,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_custom_002",
                 "signal_type": "custom",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=9)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=9)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.75,
                 "source": "source_reputation_db",
                 "source_trust": 0.4,
@@ -298,7 +407,11 @@ SEED_INCIDENTS = [
             {
                 "signal_id": "sig_regulatory_001",
                 "signal_type": "regulatory",
+<<<<<<< HEAD
                 "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=8)).isoformat() + "Z",
+=======
+                "timestamp": (datetime.utcnow() - timedelta(minutes=8)).isoformat() + "Z",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "value": 0.7,
                 "source": "compliance_monitor",
                 "source_trust": 0.9,
@@ -313,6 +426,7 @@ SEED_INCIDENTS = [
                 "suggested_sources": ["wallet_verification_service", "blockchain_explorer"]
             }
         ]
+<<<<<<< HEAD
     },
     {
         "incident_id": "inc_critical_001",
@@ -355,6 +469,8 @@ SEED_INCIDENTS = [
                 "suggested_sources": ["security_correlation_engine", "threat_intelligence"]
             }
         ]
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     }
 ]
 
@@ -362,6 +478,7 @@ SEED_INCIDENTS = [
 @router.post("/incidents")
 async def seed_incidents():
     """
+<<<<<<< HEAD
     Seed database with incidents and their signals
     Works with both MongoDB and mock data mode
     """
@@ -377,6 +494,13 @@ async def seed_incidents():
         except (asyncio.TimeoutError, Exception) as e:
             print(f"[WARN] MongoDB connection failed, using mock data: {e}")
             # Continue with mock mode
+=======
+    Seed database with 3 incidents and their signals
+    """
+    try:
+        await mongodb_service.connect()
+        await mongodb_service.initialize_collections()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         results = []
         
@@ -384,6 +508,7 @@ async def seed_incidents():
             incident_id = incident_data["incident_id"]
             signals = incident_data["signals"]
             
+<<<<<<< HEAD
             # Insert signals (works with both mock and real DB)
             signal_ids = []
             for signal in signals:
@@ -394,6 +519,16 @@ async def seed_incidents():
                     print(f"Failed to insert signal {signal['signal_id']}: {e}")
                     # Use signal_id from data if insert fails
                     signal_ids.append(signal.get('signal_id', f"sig_{len(signal_ids)}"))
+=======
+            # Insert signals
+            signal_ids = []
+            for signal in signals:
+                try:
+                    signal_id = await mongodb_service.insert_signal(signal)
+                    signal_ids.append(signal_id)
+                except Exception as e:
+                    print(f"Failed to insert signal {signal['signal_id']}: {e}")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             
             # Create incident
             incident = {
@@ -403,6 +538,7 @@ async def seed_incidents():
                 "priority_score": incident_data["priority_score"],
                 "conflict_score": incident_data["conflict_score"],
                 "confidence": incident_data["confidence"],
+<<<<<<< HEAD
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "updated_at": datetime.now(timezone.utc).isoformat(),
                 "status": "open",
@@ -464,13 +600,35 @@ async def seed_incidents():
                     except Exception as e:
                         print(f"[WARN] Failed to broadcast incident_created for {incident_id}: {e}")
                 
+=======
+                "created_at": datetime.utcnow().isoformat(),
+                "updated_at": datetime.utcnow().isoformat(),
+                "status": "open",
+                "signals": signal_ids,
+                "missing_evidence": incident_data.get("missing_evidence", [])
+            }
+            
+            # Generate embedding
+            hypotheses_text = f"Incident: {incident_data['title']}. Description: {incident_data['description']}. Signals: {', '.join([s['signal_id'] for s in signals[:5]])}"
+            embedding = await embedding_service.generate_embedding(hypotheses_text)
+            
+            incident["embedding"] = embedding
+            incident["embedding_text"] = hypotheses_text
+            
+            # Insert incident
+            try:
+                await mongodb_service.insert_incident(incident)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 results.append({
                     "incident_id": incident_id,
                     "signals_inserted": len(signal_ids),
                     "status": "success"
                 })
             except Exception as e:
+<<<<<<< HEAD
                 print(f"Failed to insert incident {incident_id}: {e}")
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 results.append({
                     "incident_id": incident_id,
                     "status": "error",
@@ -480,6 +638,7 @@ async def seed_incidents():
         return {
             "success": True,
             "incidents_seeded": len(results),
+<<<<<<< HEAD
             "results": results,
             "mode": "mock" if service.db is None else "database"
         }
@@ -490,4 +649,10 @@ async def seed_incidents():
         print(f"Error seeding incidents: {error_msg}")
         print(f"Traceback: {error_trace[:500]}")
         raise HTTPException(status_code=500, detail=f"Error seeding incidents: {error_msg}")
+=======
+            "results": results
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 

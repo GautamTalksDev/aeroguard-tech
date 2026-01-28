@@ -1,0 +1,342 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.1, pluggy-1.6.0 -- C:\Users\gauta\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api
+configfile: pytest.ini
+plugins: anyio-4.9.0, asyncio-1.1.0, cov-7.0.0, xprocess-1.0.2
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 46 items
+
+test_comprehensive.py::TestHealthEndpoints::test_root_endpoint FAILED    [  2%]
+test_comprehensive.py::TestHealthEndpoints::test_health_endpoint FAILED  [  4%]
+test_comprehensive.py::TestHealthEndpoints::test_database_health_endpoint PASSED [  6%]
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions PASSED   [  8%]
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions_empty PASSED [ 10%]
+test_comprehensive.py::TestDecisionsAPI::test_get_recent_decisions PASSED [ 13%]
+test_comprehensive.py::TestDecisionsAPI::test_get_decision_explanation PASSED [ 15%]
+test_comprehensive.py::TestSignalsAPI::test_create_signals PASSED        [ 17%]
+test_comprehensive.py::TestSignalsAPI::test_get_recent_signals PASSED    [ 19%]
+test_comprehensive.py::TestSignalsAPI::test_vector_search_signals PASSED [ 21%]
+test_comprehensive.py::TestTriageAPI::test_ingest_signal PASSED          [ 23%]
+test_comprehensive.py::TestTriageAPI::test_ingest_signal_invalid PASSED  [ 26%]
+test_comprehensive.py::TestTriageAPI::test_triage_request PASSED         [ 28%]
+test_comprehensive.py::TestTriageAPI::test_triage_request_empty_signals PASSED [ 30%]
+test_comprehensive.py::TestWhatIfAPI::test_analyze_whatif PASSED         [ 32%]
+test_comprehensive.py::TestWhatIfAPI::test_reprioritize_decisions PASSED [ 34%]
+test_comprehensive.py::TestSolanaAPI::test_create_badge PASSED           [ 36%]
+test_comprehensive.py::TestSolanaAPI::test_get_badge PASSED              [ 39%]
+test_comprehensive.py::TestSolanaAPI::test_verify_badge_ownership PASSED [ 41%]
+test_comprehensive.py::TestSolanaAPI::test_create_blink PASSED           [ 43%]
+test_comprehensive.py::TestSolanaAPI::test_setup_transfer_hook PASSED    [ 45%]
+test_comprehensive.py::TestAuthAPI::test_verify_badge PASSED             [ 47%]
+test_comprehensive.py::TestAuthAPI::test_check_action_auth PASSED        [ 50%]
+test_comprehensive.py::TestAuthAPI::test_mint_badge PASSED               [ 52%]
+test_comprehensive.py::TestAuthAPI::test_get_wallet_badges PASSED        [ 54%]
+test_comprehensive.py::TestBlinkAPI::test_generate_blink PASSED          [ 56%]
+test_comprehensive.py::TestBlinkAPI::test_get_blink_demo PASSED          [ 58%]
+test_comprehensive.py::TestAnalystAPI::test_analyst_decide PASSED        [ 60%]
+test_comprehensive.py::TestAnalystAPI::test_analyst_decide_invalid_action PASSED [ 63%]
+test_comprehensive.py::TestAnalystAPI::test_freeze_flow PASSED           [ 65%]
+test_comprehensive.py::TestAuditAPI::test_get_audit_records PASSED       [ 67%]
+test_comprehensive.py::TestAuditAPI::test_get_audit_records_with_filters PASSED [ 69%]
+test_comprehensive.py::TestAuditAPI::test_get_audit_record_by_id PASSED  [ 71%]
+test_comprehensive.py::TestIncidentsAPI::test_list_incidents PASSED      [ 73%]
+test_comprehensive.py::TestIncidentsAPI::test_list_incidents_with_filters PASSED [ 76%]
+test_comprehensive.py::TestIncidentsAPI::test_get_incident PASSED        [ 78%]
+test_comprehensive.py::TestIncidentsAPI::test_update_incident_status PASSED [ 80%]
+test_comprehensive.py::TestIncidentsAPI::test_update_incident_status_invalid PASSED [ 82%]
+test_comprehensive.py::TestIncidentsAPI::test_get_similar_incidents PASSED [ 84%]
+test_comprehensive.py::TestEdgeCases::test_invalid_json PASSED           [ 86%]
+test_comprehensive.py::TestEdgeCases::test_missing_required_fields PASSED [ 89%]
+test_comprehensive.py::TestEdgeCases::test_invalid_limit_values PASSED   [ 91%]
+test_comprehensive.py::TestEdgeCases::test_invalid_status_values PASSED  [ 93%]
+test_comprehensive.py::TestEdgeCases::test_nonexistent_endpoints PASSED  [ 95%]
+test_comprehensive.py::TestSeedAPI::test_seed_incidents FAILED           [ 97%]
+test_comprehensive.py::TestConcurrency::test_concurrent_requests PASSED  [100%]
+
+================================== FAILURES ===================================
+___________________ TestHealthEndpoints.test_root_endpoint ____________________
+test_comprehensive.py:110: in test_root_endpoint
+    assert "features" in data
+E   AssertionError: assert 'features' in {'name': 'AeroGuard API', 'status': 'production', 'version': '1.0.0'}
+__________________ TestHealthEndpoints.test_health_endpoint ___________________
+test_comprehensive.py:118: in test_health_endpoint
+    assert "services" in data
+E   AssertionError: assert 'services' in {'status': 'alive'}
+_______________________ TestSeedAPI.test_seed_incidents _______________________
+test_comprehensive.py:555: in test_seed_incidents
+    assert response.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+============================== warnings summary ===============================
+services\badge_service.py:35
+services\badge_service.py:35
+services\badge_service.py:35
+services\badge_service.py:35
+services\badge_service.py:35
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:35: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat()
+
+services\badge_service.py:42
+services\badge_service.py:42
+services\badge_service.py:42
+services\badge_service.py:42
+services\badge_service.py:42
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:42: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat()
+
+src\db\db_models.py:28
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\src\db\db_models.py:28: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class IncidentModel(BaseModel):
+
+..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319
+..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319
+..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319
+..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319
+..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319
+  C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\pydantic\_internal\_generate_schema.py:319: PydanticDeprecatedSince20: `json_encoders` is deprecated. See https://docs.pydantic.dev/2.12/concepts/serialization/#custom-serializers for alternatives. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    warnings.warn(
+
+src\db\db_models.py:49
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\src\db\db_models.py:49: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class DecisionLogModel(BaseModel):
+
+src\db\db_models.py:68
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\src\db\db_models.py:68: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class ResponderModel(BaseModel):
+
+routers\seed.py:27
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:27: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=30)).isoformat() + "Z",
+
+routers\seed.py:36
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:36: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=28)).isoformat() + "Z",
+
+routers\seed.py:45
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:45: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=25)).isoformat() + "Z",
+
+routers\seed.py:54
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:54: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=35)).isoformat() + "Z",
+
+routers\seed.py:63
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:63: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=32)).isoformat() + "Z",
+
+routers\seed.py:72
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=30)).isoformat() + "Z",
+
+routers\seed.py:81
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:81: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=27)).isoformat() + "Z",
+
+routers\seed.py:90
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:90: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=20)).isoformat() + "Z",
+
+routers\seed.py:117
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:117: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=2)).isoformat() + "Z",
+
+routers\seed.py:126
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:126: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=50)).isoformat() + "Z",
+
+routers\seed.py:135
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:135: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=40)).isoformat() + "Z",
+
+routers\seed.py:144
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:144: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=30)).isoformat() + "Z",
+
+routers\seed.py:153
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:153: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=20)).isoformat() + "Z",
+
+routers\seed.py:162
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:162: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1, minutes=10)).isoformat() + "Z",
+
+routers\seed.py:171
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:171: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(hours=1)).isoformat() + "Z",
+
+routers\seed.py:180
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:180: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=50)).isoformat() + "Z",
+
+routers\seed.py:213
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:213: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=15)).isoformat() + "Z",
+
+routers\seed.py:222
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:222: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=14)).isoformat() + "Z",
+
+routers\seed.py:231
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:231: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=13)).isoformat() + "Z",
+
+routers\seed.py:240
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:240: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=12)).isoformat() + "Z",
+
+routers\seed.py:249
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:249: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=11)).isoformat() + "Z",
+
+routers\seed.py:258
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:258: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=10)).isoformat() + "Z",
+
+routers\seed.py:267
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:267: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=9)).isoformat() + "Z",
+
+routers\seed.py:276
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\seed.py:276: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": (datetime.utcnow() - timedelta(minutes=8)).isoformat() + "Z",
+
+services\change_stream_service.py:16
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\change_stream_service.py:16: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "incidents": datetime.utcnow(),
+
+services\change_stream_service.py:17
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\change_stream_service.py:17: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "audit": datetime.utcnow()
+
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions_empty
+test_comprehensive.py::TestDecisionsAPI::test_get_decision_explanation
+test_comprehensive.py::TestSignalsAPI::test_create_signals
+test_comprehensive.py::TestTriageAPI::test_ingest_signal
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:295: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    signal["timestamp"] = datetime.utcnow()
+
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions_empty
+test_comprehensive.py::TestDecisionsAPI::test_get_decision_explanation
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\explainability_service.py:44: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_comprehensive.py::TestDecisionsAPI::test_analyze_decisions
+test_comprehensive.py::TestDecisionsAPI::test_get_decision_explanation
+test_comprehensive.py::TestAnalystAPI::test_analyst_decide
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:283: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    decision["created_at"] = datetime.utcnow()
+
+test_comprehensive.py::TestDecisionsAPI::test_get_recent_decisions
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:733: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    key=lambda x: x.get("created_at", datetime.utcnow()),
+
+test_comprehensive.py::TestSignalsAPI::test_get_recent_signals
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:745: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    key=lambda x: x.get("timestamp", datetime.utcnow()),
+
+test_comprehensive.py::TestTriageAPI::test_ingest_signal
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\audit_service.py:29: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().isoformat()
+
+test_comprehensive.py::TestTriageAPI::test_ingest_signal
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\audit_service.py:32: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "audit_id": f"audit_{datetime.utcnow().timestamp()}",
+
+test_comprehensive.py::TestTriageAPI::test_ingest_signal
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:604: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    audit.setdefault("timestamp", datetime.utcnow())
+
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\triage_agent.py:674: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\triage.py:137: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\triage.py:138: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "updated_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestTriageAPI::test_triage_request
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\mongodb_service.py:331: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    incident.setdefault("created_at", datetime.utcnow())
+
+test_comprehensive.py::TestSolanaAPI::test_create_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:61: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    badge_id = f"badge_{datetime.utcnow().timestamp()}"
+
+test_comprehensive.py::TestSolanaAPI::test_create_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:68: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestSolanaAPI::test_create_blink
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:131: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    blink_id = f"blink_{datetime.utcnow().timestamp()}"
+
+test_comprehensive.py::TestSolanaAPI::test_create_blink
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:140: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestSolanaAPI::test_setup_transfer_hook
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:99: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    hook_id = f"hook_{datetime.utcnow().timestamp()}"
+
+test_comprehensive.py::TestSolanaAPI::test_setup_transfer_hook
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\solana_service.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat()
+
+test_comprehensive.py::TestAuthAPI::test_verify_badge
+test_comprehensive.py::TestAuthAPI::test_check_action_auth
+test_comprehensive.py::TestAnalystAPI::test_freeze_flow
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:160: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_comprehensive.py::TestAuthAPI::test_check_action_auth
+test_comprehensive.py::TestAnalystAPI::test_freeze_flow
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:212: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat()
+
+test_comprehensive.py::TestAuthAPI::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:89: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    badge_id = f"badge_{badge_type.value.lower().replace(' ', '_')}_{int(datetime.utcnow().timestamp())}"
+
+test_comprehensive.py::TestAuthAPI::test_mint_badge
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\badge_service.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestBlinkAPI::test_generate_blink
+test_comprehensive.py::TestBlinkAPI::test_get_blink_demo
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\blink_service.py:36: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    blink_id = f"blink_{action_type.value}_{int(datetime.utcnow().timestamp())}"
+
+test_comprehensive.py::TestBlinkAPI::test_generate_blink
+test_comprehensive.py::TestBlinkAPI::test_get_blink_demo
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\services\blink_service.py:69: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "created_at": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestAnalystAPI::test_analyst_decide
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\analyst.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "decision_id": f"dec_{int(datetime.utcnow().timestamp())}",
+
+test_comprehensive.py::TestAnalystAPI::test_analyst_decide
+  C:\Users\gauta\OneDrive\Desktop\Aero-Guard\packages\api\routers\analyst.py:54: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.utcnow().isoformat(),
+
+test_comprehensive.py::TestEdgeCases::test_invalid_json
+  C:\Users\gauta\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_models.py:408: DeprecationWarning: Use 'content=<...>' to upload raw bytes/text content.
+    headers, stream = encode_request(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED test_comprehensive.py::TestHealthEndpoints::test_root_endpoint - Asser...
+FAILED test_comprehensive.py::TestHealthEndpoints::test_health_endpoint - Ass...
+FAILED test_comprehensive.py::TestSeedAPI::test_seed_incidents - assert 500 =...
+================= 3 failed, 43 passed, 87 warnings in 10.01s ==================
+pytest-xprocess reminder::Be sure to terminate the started process by running 'pytest --xkill' if you have not explicitly done so in your fixture with 'xprocess.getinfo(<process_name>).terminate()'.

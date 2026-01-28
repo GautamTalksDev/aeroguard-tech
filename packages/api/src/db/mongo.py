@@ -7,7 +7,11 @@ import asyncio
 from typing import Optional
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import ServerSelectionTimeoutError
+<<<<<<< HEAD
 from core.config import config
+=======
+from config import config
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 class MongoConnection:
@@ -26,9 +30,15 @@ class MongoConnection:
     def __init__(self):
         if not hasattr(self, '_initialized'):
             self._initialized = True
+<<<<<<< HEAD
             self.uri = config.MONGODB_URI or ""
             self.db_name = config.MONGODB_DB
             self.use_mock = not config.should_use_real_mongo() or not self.uri
+=======
+            self.uri = config.MONGODB_URI
+            self.db_name = config.MONGODB_DB
+            self.use_mock = config.USE_MOCK_MONGODB or not self.uri
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     async def connect(self) -> AsyncIOMotorDatabase:
         """

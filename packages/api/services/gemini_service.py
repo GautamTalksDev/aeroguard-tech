@@ -30,10 +30,16 @@ except ImportError:
 
 class GeminiService:
     def __init__(self):
+<<<<<<< HEAD
         from core.config import config
         self.api_key = config.GEMINI_API_KEY or ""
         self.model_name = config.GEMINI_MODEL
         self.use_mock = not config.should_use_real_llm()
+=======
+        self.api_key = os.getenv("GEMINI_API_KEY", "")
+        self.model_name = os.getenv("GEMINI_MODEL", "gemini-pro")
+        self.use_mock = os.getenv("USE_MOCK_GEMINI", "true").lower() == "true" or not self.api_key or genai is None
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if not self.use_mock and genai is not None:
             try:
@@ -63,6 +69,7 @@ class GeminiService:
         if self.model is None:
             return {"status": "error", "available": False, "error": "Model not initialized"}
         try:
+<<<<<<< HEAD
             # Simple test call - use correct API based on version
             if GEMINI_NEW_API:
                 # New API uses different method
@@ -83,6 +90,13 @@ class GeminiService:
                     "error": f"Model {self.model_name} not found. Try 'gemini-1.5-flash' or 'gemini-1.5-pro'"
                 }
             return {"status": "error", "available": False, "error": error_msg}
+=======
+            # Simple test call
+            response = await asyncio.to_thread(self.model.generate_content, "test")
+            return {"status": "connected", "available": True}
+        except Exception as e:
+            return {"status": "error", "available": False, "error": str(e)}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     def _get_decision_schema(self) -> Dict[str, Any]:
         """Strict JSON schema for decision support"""

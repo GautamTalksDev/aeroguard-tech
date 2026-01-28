@@ -6,10 +6,14 @@ import { Incident } from '@/types/soc'
 import { normalizeIncident } from '@/utils/incidentNormalizer'
 import { seedIncidents } from '@/data/seedIncidents'
 import { fetchIncidents } from '@/lib/api'
+<<<<<<< HEAD
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? `${import.meta.env.VITE_API_BASE_URL}/api/v1`
   : 'http://localhost:8000/api/v1'
+=======
+import { cn } from '@/lib/utils'
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,10 +24,13 @@ import { Button } from '@/components/ui/button'
 import IncidentQueue from './IncidentQueue'
 import IncidentDetail from './IncidentDetail'
 import ExplainActionsPanel from './ExplainActionsPanel'
+<<<<<<< HEAD
 import MapView from '../map/MapView'
 import { toast } from 'sonner'
 import axios from 'axios'
 import { cn } from '@/lib/utils'
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 export default function SOCDashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -57,10 +64,17 @@ export default function SOCDashboard() {
           if (!hasTriedAutoSeed && mode === 'live') {
             setHasTriedAutoSeed(true)
             try {
+<<<<<<< HEAD
               const seedResponse = await fetch(`${API_BASE}/seed/incidents`, { method: 'POST' })
               if (seedResponse.ok) {
                 // Wait a moment for seeding to complete, then refetch
                 await new Promise(resolve => setTimeout(resolve, 1000))
+=======
+              const seedResponse = await fetch('http://localhost:8000/api/v1/seed/incidents', { method: 'POST' })
+              if (seedResponse.ok) {
+                // Wait a moment for seeding to complete, then refetch
+                await new Promise(resolve => setTimeout(resolve, 1500))
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 const newData = await fetchIncidents({
                   limit: 100,
                   sortBy: 'priority_score',
@@ -73,7 +87,11 @@ export default function SOCDashboard() {
                 }
               }
             } catch (seedError) {
+<<<<<<< HEAD
               // Silent error handling
+=======
+              console.warn('[DEBUG] Auto-seed request failed:', seedError)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             }
           }
           // Still empty after seeding attempt, use fallback
@@ -83,6 +101,10 @@ export default function SOCDashboard() {
         }
       } catch (error: any) {
         // API failed, use fallback
+<<<<<<< HEAD
+=======
+        console.error('[DEBUG] fetchIncidents error:', error.message || error)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         setApiFallback(true)
         setApiErrorState('offline')
         return { incidents: seedIncidents }
@@ -109,7 +131,11 @@ export default function SOCDashboard() {
       if (mode === 'live' && !apiFallback) {
         refetch()
       }
+<<<<<<< HEAD
 
+=======
+      
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
       // Track new incidents for "New" indicator
       if (lastMessage.event_type === 'incident_created' && lastMessage.incident_id) {
         setNewIncidentIds(prev => new Set(prev).add(lastMessage.incident_id!))
@@ -121,6 +147,7 @@ export default function SOCDashboard() {
             return next
           })
         }, 30000)
+<<<<<<< HEAD
         
         // Play audio announcement if available
         if (lastMessage.audio && lastMessage.audio.url && lastMessage.audio.auto_play) {
@@ -144,15 +171,24 @@ export default function SOCDashboard() {
             console.warn('Error playing audio announcement:', error)
           }
         }
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
       }
     }
   }, [lastMessage, mode, apiFallback, refetch])
 
   // Determine which incidents to use and normalize them
+<<<<<<< HEAD
   const rawIncidents = mode === 'seed'
     ? seedIncidents
     : (apiData?.incidents || (apiFallback ? seedIncidents : []))
 
+=======
+  const rawIncidents = mode === 'seed' 
+    ? seedIncidents 
+    : (apiData?.incidents || (apiFallback ? seedIncidents : []))
+  
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
   const incidents: Incident[] = rawIncidents.map(normalizeIncident)
   const loading = mode === 'live' ? apiLoading : false
 
@@ -163,11 +199,14 @@ export default function SOCDashboard() {
     if (incidentId) {
       setSearchParams({ incidentId })
     }
+<<<<<<< HEAD
     // Toast notification for selection
     toast.info(`Selected: ${incident.title}`, {
       description: `Priority: ${Math.round((incident.priorityScore || 0) * 100)}% | Severity: ${incident.severity}`,
       duration: 2000
     })
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
   }
 
   // Sync selected incident from URL on mount
@@ -212,7 +251,11 @@ export default function SOCDashboard() {
             <AlertTriangle className="w-4 h-4" />
             <span>
               {apiErrorState === 'offline'
+<<<<<<< HEAD
                 ? 'API offline — using seeded incidents'
+=======
+                ? 'API offline — using seeded incidents' 
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 : 'API returned no incidents — click "Seed Incidents" to populate'}
             </span>
           </div>
@@ -221,7 +264,11 @@ export default function SOCDashboard() {
               onClick={async () => {
                 try {
                   setHasTriedAutoSeed(false)
+<<<<<<< HEAD
                   const response = await fetch(`${API_BASE}/seed/incidents`, { method: 'POST' })
+=======
+                  const response = await fetch('/api/v1/seed/incidents', { method: 'POST' })
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                   if (response.ok) {
                     await new Promise(resolve => setTimeout(resolve, 1000))
                     await refetch()
@@ -261,13 +308,22 @@ export default function SOCDashboard() {
             <AlertTriangle className="w-4 h-4" />
             <span>WebSocket connection failed after 5 attempts. Real-time updates disabled.</span>
           </div>
+<<<<<<< HEAD
           <button
+=======
+            <button
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             onClick={() => window.location.reload()}
             className="bg-white/25 border border-white/40 text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-all hover:bg-white/30"
           >
             Reload Page
+<<<<<<< HEAD
           </button>
         </div>
+=======
+            </button>
+          </div>
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
       )}
 
       {/* Manual Refresh Button */}
@@ -282,9 +338,13 @@ export default function SOCDashboard() {
           variant="outline"
           size="sm"
           onClick={async () => {
+<<<<<<< HEAD
             toast.info('Refreshing incidents...', { duration: 1500 })
             await refetch()
             toast.success('Incidents refreshed', { duration: 2000 })
+=======
+            await refetch()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
           }}
           disabled={apiLoading}
           className="gap-2"
@@ -295,6 +355,7 @@ export default function SOCDashboard() {
         </Button>
       </div>
 
+<<<<<<< HEAD
 
       {/* Tabs for Queue and Map Views */}
       <Tabs defaultValue="queue" className="flex-1 flex flex-col overflow-hidden">
@@ -376,6 +437,43 @@ export default function SOCDashboard() {
           />
         </TabsContent>
       </Tabs>
+=======
+      {/* Three Panel Layout - Responsive */}
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,360px)] gap-0 overflow-hidden">
+        {/* Panel 1: Incident Queue */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentQueue
+          incidents={incidents}
+            selectedIncidentId={selectedIncident?.id || selectedIncident?.incident_id || null}
+            onSelectIncident={handleSelectIncident}
+          loading={loading}
+            newIncidentIds={newIncidentIds}
+          />
+        </div>
+
+        {/* Panel 2: Incident Detail */}
+        <div className="border-r border-border overflow-hidden flex flex-col">
+          <IncidentDetail
+            ref={incidentDetailRef}
+          incident={selectedIncident}
+            onIncidentUpdate={handleIncidentUpdate}
+          useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+        />
+      </div>
+
+        {/* Panel 3: Explain + Actions */}
+        <div className="overflow-hidden flex flex-col">
+          <ExplainActionsPanel
+            incident={selectedIncident}
+            useLiveAPI={mode === 'live' && !apiFallback}
+            loading={loading}
+            onTimelineUpdate={handleTimelineUpdate}
+          />
+        </div>
+      </div>
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     </div>
   )
 }

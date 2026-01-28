@@ -4,18 +4,25 @@ Handles creation, retrieval, and action execution for decision bundles
 """
 from fastapi import APIRouter, HTTPException, Body, Query
 from typing import Dict, Any, List, Optional
+<<<<<<< HEAD
 from datetime import datetime, timezone
+=======
+from datetime import datetime
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 import uuid
 
 from services.mongodb_service import MongoDBService
 from services.badge_service import BadgeService, BadgeType
 from middleware.badge_auth import require_badge
 from schemas.validator import validate_decision_bundle, SchemaValidationError
+<<<<<<< HEAD
 # Import WebSocket manager for real-time updates
 try:
     from routers.websocket import manager as ws_manager
 except ImportError:
     ws_manager = None
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 router = APIRouter()
 
@@ -42,7 +49,11 @@ async def create_decision_bundle(
         
         # Ensure timestamp exists
         if "timestamp" not in bundle:
+<<<<<<< HEAD
             bundle["timestamp"] = datetime.now(timezone.utc).isoformat()
+=======
+            bundle["timestamp"] = datetime.utcnow().isoformat()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         # Insert into MongoDB
         bundle_id = await mongodb_service.insert_decision_bundle(bundle)
@@ -59,11 +70,16 @@ async def create_decision_bundle(
                 else:
                     await mongodb_service.db["incidents"].update_one(
                         {"$or": [{"incident_id": incident_id}, {"_id": incident_id}]},
+<<<<<<< HEAD
                         {"$set": {"decision_bundle_id": bundle_id, "updated_at": datetime.now(timezone.utc).isoformat()}}
+=======
+                        {"$set": {"decision_bundle_id": bundle_id, "updated_at": datetime.utcnow().isoformat()}}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     )
             except Exception as e:
                 print(f"Warning: Failed to link bundle to incident: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -77,6 +93,8 @@ async def create_decision_bundle(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast decision_bundle_created: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "bundle_id": bundle_id,
             "status": "created",
@@ -110,6 +128,7 @@ async def get_decision_bundles_for_incident(
     limit: int = Query(50, ge=1, le=100)
 ):
     """Get all decision bundles for an incident, sorted by timestamp (newest first)"""
+<<<<<<< HEAD
     try:
         # Handle mock mode
         if mongodb_service.use_mock or mongodb_service.db is None:
@@ -139,6 +158,14 @@ async def get_decision_bundles_for_incident(
             "count": 0,
             "error": error_msg
         }
+=======
+    bundles = await mongodb_service.get_decision_bundles_for_incident(incident_id, limit)
+    return {
+        "incident_id": incident_id,
+        "bundles": bundles,
+        "count": len(bundles)
+    }
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 @router.get("/{bundle_id}/log")
@@ -190,7 +217,11 @@ async def dispatch_incident(
         # Create log entry
         log_entry = {
             "log_id": f"log_{uuid.uuid4().hex[:12]}",
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "decision": "dispatch",
             "actor": {
                 "actor_id": wallet_address,
@@ -215,16 +246,25 @@ async def dispatch_incident(
                     for incident in mongodb_service._mock_data["incidents"]:
                         if incident.get("incident_id") == incident_id or incident.get("_id") == incident_id:
                             incident["status"] = "dispatched"
+<<<<<<< HEAD
                             incident["updated_at"] = datetime.now(timezone.utc).isoformat()
+=======
+                            incident["updated_at"] = datetime.utcnow().isoformat()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                             break
                 else:
                     await mongodb_service.db["incidents"].update_one(
                         {"$or": [{"incident_id": incident_id}, {"_id": incident_id}]},
+<<<<<<< HEAD
                         {"$set": {"status": "dispatched", "updated_at": datetime.now(timezone.utc).isoformat()}}
+=======
+                        {"$set": {"status": "dispatched", "updated_at": datetime.utcnow().isoformat()}}
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     )
             except Exception as e:
                 print(f"Warning: Failed to update incident status: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -237,6 +277,8 @@ async def dispatch_incident(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast incident_updated: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         # Get updated bundle
         updated_bundle = await mongodb_service.get_decision_bundle(bundle_id)
         
@@ -297,7 +339,11 @@ async def freeze_incident(
         # Create log entry
         log_entry = {
             "log_id": f"log_{uuid.uuid4().hex[:12]}",
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "decision": "freeze",
             "actor": {
                 "actor_id": wallet_address,
@@ -322,17 +368,29 @@ async def freeze_incident(
                     for incident in mongodb_service._mock_data["incidents"]:
                         if incident.get("incident_id") == incident_id or incident.get("_id") == incident_id:
                             incident["status"] = "frozen"
+<<<<<<< HEAD
                             incident["updated_at"] = datetime.now(timezone.utc).isoformat()
                             incident["frozen_until"] = (datetime.now(timezone.utc).timestamp() + duration_seconds).isoformat()
                             break
                 else:
                     frozen_until = datetime.now(timezone.utc).timestamp() + duration_seconds
+=======
+                            incident["updated_at"] = datetime.utcnow().isoformat()
+                            incident["frozen_until"] = (datetime.utcnow().timestamp() + duration_seconds).isoformat()
+                            break
+                else:
+                    frozen_until = datetime.utcnow().timestamp() + duration_seconds
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     await mongodb_service.db["incidents"].update_one(
                         {"$or": [{"incident_id": incident_id}, {"_id": incident_id}]},
                         {
                             "$set": {
                                 "status": "frozen",
+<<<<<<< HEAD
                                 "updated_at": datetime.now(timezone.utc).isoformat(),
+=======
+                                "updated_at": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                                 "frozen_until": datetime.fromtimestamp(frozen_until).isoformat()
                             }
                         }
@@ -340,6 +398,7 @@ async def freeze_incident(
             except Exception as e:
                 print(f"Warning: Failed to update incident status: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -352,6 +411,8 @@ async def freeze_incident(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast incident_updated: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         # Get updated bundle
         updated_bundle = await mongodb_service.get_decision_bundle(bundle_id)
         
@@ -418,7 +479,11 @@ async def request_evidence(
                 "evidence_type": evidence_type,
                 "priority": priority,
                 "status": "pending",
+<<<<<<< HEAD
                 "requested_at": datetime.now(timezone.utc).isoformat(),
+=======
+                "requested_at": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "metadata": {
                     "requested_by": wallet_address or "system"
                 }
@@ -432,7 +497,11 @@ async def request_evidence(
         # Create log entry
         log_entry = {
             "log_id": f"log_{uuid.uuid4().hex[:12]}",
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "decision": "request_evidence",
             "actor": {
                 "actor_id": wallet_address or "system",
@@ -465,7 +534,11 @@ async def request_evidence(
                         if incident.get("incident_id") == incident_id or incident.get("_id") == incident_id:
                             if incident.get("status") == "new":
                                 incident["status"] = "triaging"
+<<<<<<< HEAD
                                 incident["updated_at"] = datetime.now(timezone.utc).isoformat()
+=======
+                                incident["updated_at"] = datetime.utcnow().isoformat()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                             break
                 else:
                     # Only update if status is "new"
@@ -477,13 +550,18 @@ async def request_evidence(
                         {
                             "$set": {
                                 "status": "triaging",
+<<<<<<< HEAD
                                 "updated_at": datetime.now(timezone.utc).isoformat()
+=======
+                                "updated_at": datetime.utcnow().isoformat()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                             }
                         }
                     )
             except Exception as e:
                 print(f"Warning: Failed to update incident status: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -496,6 +574,8 @@ async def request_evidence(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast incident_updated: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         # Get updated bundle
         updated_bundle = await mongodb_service.get_decision_bundle(bundle_id)
         

@@ -12,10 +12,13 @@ import SystemRecommendation from './SystemRecommendation'
 import IncidentActions from './IncidentActions'
 import DecisionLogViewer from './DecisionLogViewer'
 
+<<<<<<< HEAD
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? `${import.meta.env.VITE_API_BASE_URL}/api/v1`
   : 'http://localhost:8000/api/v1'
 
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 interface ExplainActionsPanelProps {
   incident: Incident | null
   useLiveAPI?: boolean
@@ -65,6 +68,7 @@ export default function ExplainActionsPanel({
       // Fetch decision logs
       setLoadingLogs(true)
       try {
+<<<<<<< HEAD
         try {
           const response = await axios.get(`${API_BASE}/incidents/${incidentId}`)
           if (response.data && response.data.decision_logs) {
@@ -79,6 +83,11 @@ export default function ExplainActionsPanel({
             console.error(`Failed to fetch incident ${incidentId}:`, error)
             setDecisionLogs([])
           }
+=======
+        const response = await axios.get(`/api/v1/incidents/${incidentId}`)
+        if (response.data && response.data.decision_logs) {
+          setDecisionLogs(response.data.decision_logs)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         }
       } catch (error) {
         setDecisionLogs([])
@@ -109,7 +118,11 @@ export default function ExplainActionsPanel({
       })
       
       // Refetch logs to get server-side entries
+<<<<<<< HEAD
       axios.get(`${API_BASE}/incidents/${incidentId}`).then(response => {
+=======
+      axios.get(`/api/v1/incidents/${incidentId}`).then(response => {
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         if (response.data && response.data.decision_logs) {
           setDecisionLogs(response.data.decision_logs)
         }

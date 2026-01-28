@@ -4,6 +4,7 @@ ElevenLabs Text-to-Speech Service
 import os
 import httpx
 from typing import Optional, Dict, Any
+<<<<<<< HEAD
 from datetime import datetime, timezone
 
 class ElevenLabsService:
@@ -11,6 +12,14 @@ class ElevenLabsService:
         from core.config import config
         self.api_key = config.ELEVENLABS_API_KEY or ""
         self.use_mock = not config.should_use_real_elevenlabs()
+=======
+from datetime import datetime
+
+class ElevenLabsService:
+    def __init__(self):
+        self.api_key = os.getenv("ELEVENLABS_API_KEY", "")
+        self.use_mock = os.getenv("USE_MOCK_ELEVENLABS", "true").lower() == "true" or not self.api_key
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         self.base_url = "https://api.elevenlabs.io/v1"
         # Default voice ID (Rachel - professional female voice)
         self.default_voice_id = os.getenv("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
@@ -46,7 +55,11 @@ class ElevenLabsService:
             }
         }
         
+<<<<<<< HEAD
         start_time = datetime.now(timezone.utc)
+=======
+        start_time = datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
@@ -54,10 +67,17 @@ class ElevenLabsService:
                 response.raise_for_status()
                 
                 audio_data = response.content
+<<<<<<< HEAD
                 latency_ms = int((datetime.now(timezone.utc) - start_time).total_seconds() * 1000)
                 
                 # Get request ID from headers if available
                 request_id = response.headers.get("request-id", f"mock_{datetime.now(timezone.utc).timestamp()}")
+=======
+                latency_ms = int((datetime.utcnow() - start_time).total_seconds() * 1000)
+                
+                # Get request ID from headers if available
+                request_id = response.headers.get("request-id", f"mock_{datetime.utcnow().timestamp()}")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 
                 return {
                     "audio_data": audio_data,
@@ -74,14 +94,22 @@ class ElevenLabsService:
                 "audio_data": None,
                 "status": "error",
                 "error": f"HTTP {e.response.status_code}: {e.response.text}",
+<<<<<<< HEAD
                 "latency_ms": int((datetime.now(timezone.utc) - start_time).total_seconds() * 1000)
+=======
+                "latency_ms": int((datetime.utcnow() - start_time).total_seconds() * 1000)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             }
         except Exception as e:
             return {
                 "audio_data": None,
                 "status": "error",
                 "error": str(e),
+<<<<<<< HEAD
                 "latency_ms": int((datetime.now(timezone.utc) - start_time).total_seconds() * 1000)
+=======
+                "latency_ms": int((datetime.utcnow() - start_time).total_seconds() * 1000)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             }
     
     async def _mock_text_to_speech(self, text: str) -> Dict[str, Any]:
@@ -97,7 +125,11 @@ class ElevenLabsService:
             "audio_data": b"MOCK_AUDIO_DATA",  # In real scenario, this would be actual audio bytes
             "audio_format": "audio/mpeg",
             "latency_ms": 100,
+<<<<<<< HEAD
             "request_id": f"mock_{datetime.now(timezone.utc).timestamp()}",
+=======
+            "request_id": f"mock_{datetime.utcnow().timestamp()}",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "voice_id": self.default_voice_id,
             "model_id": "mock_model",
             "text_length": len(text),

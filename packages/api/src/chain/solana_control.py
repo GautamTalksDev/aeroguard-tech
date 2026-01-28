@@ -8,7 +8,11 @@ import uuid
 from typing import Dict, Any, Optional
 from datetime import datetime
 
+<<<<<<< HEAD
 from core.config import config
+=======
+from config import config
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 from src.db import append_decision_log
 
 

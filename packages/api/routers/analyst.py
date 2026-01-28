@@ -8,6 +8,7 @@ from services.badge_service import BadgeService, BadgeType
 from services.solana_service import SolanaService
 from services.solana_transfer_hook import SolanaTransferHookService
 from schemas.validator import validate_audit_record, SchemaValidationError
+<<<<<<< HEAD
 from datetime import datetime, timezone
 import os
 # Import WebSocket manager for real-time updates
@@ -15,6 +16,10 @@ try:
     from routers.websocket import manager as ws_manager
 except ImportError:
     ws_manager = None
+=======
+from datetime import datetime
+import os
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 router = APIRouter()
 mongodb_service = MongoDBService()
@@ -50,13 +55,21 @@ async def analyst_decide(
     try:
         # Create decision record
         decision_record = {
+<<<<<<< HEAD
             "decision_id": f"dec_{int(datetime.now(timezone.utc).timestamp())}",
+=======
+            "decision_id": f"dec_{int(datetime.utcnow().timestamp())}",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "incident_id": incident_id,
             "decision_id_ref": decision_id,
             "action": action,
             "analyst_wallet": wallet_address,
             "rationale": rationale or f"Analyst decided to {action}",
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "status": "recorded"
         }
         
@@ -96,6 +109,7 @@ async def analyst_decide(
         except SchemaValidationError as e:
             print(f"Audit record validation failed: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -108,6 +122,8 @@ async def analyst_decide(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast analyst_decision: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "success": True,
             "decision": decision_record,
@@ -171,14 +187,22 @@ async def freeze_flow(
             # Generate Solana transaction signature (mock or real)
             use_mock = os.getenv("SOLANA_MOCK", "true").lower() == "true"
             if use_mock:
+<<<<<<< HEAD
                 tx_signature = f"mock_freeze_tx_{int(datetime.now(timezone.utc).timestamp())}"
             else:
                 # Real Solana transaction would go here
                 tx_signature = f"real_freeze_tx_{int(datetime.now(timezone.utc).timestamp())}"
+=======
+                tx_signature = f"mock_freeze_tx_{int(datetime.utcnow().timestamp())}"
+            else:
+                # Real Solana transaction would go here
+                tx_signature = f"real_freeze_tx_{int(datetime.utcnow().timestamp())}"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         else:  # deny
             # Deny action - similar to freeze but with deny logic
             use_mock = os.getenv("SOLANA_MOCK", "true").lower() == "true"
             if use_mock:
+<<<<<<< HEAD
                 tx_signature = f"mock_deny_tx_{int(datetime.now(timezone.utc).timestamp())}"
             else:
                 tx_signature = f"real_deny_tx_{int(datetime.now(timezone.utc).timestamp())}"
@@ -186,13 +210,26 @@ async def freeze_flow(
         # Create freeze/deny record
         freeze_record = {
             "freeze_id": f"freeze_{int(datetime.now(timezone.utc).timestamp())}",
+=======
+                tx_signature = f"mock_deny_tx_{int(datetime.utcnow().timestamp())}"
+            else:
+                tx_signature = f"real_deny_tx_{int(datetime.utcnow().timestamp())}"
+        
+        # Create freeze/deny record
+        freeze_record = {
+            "freeze_id": f"freeze_{int(datetime.utcnow().timestamp())}",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "action": action,
             "wallet_address": wallet_address,
             "duration_seconds": duration_seconds if action == 'freeze' else None,
             "reason": reason,
             "incident_id": incident_id,
             "decision_id": decision_id,
+<<<<<<< HEAD
             "timestamp": datetime.now(timezone.utc).isoformat(),
+=======
+            "timestamp": datetime.utcnow().isoformat(),
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "status": "active" if action == 'freeze' else "denied"
         }
         
@@ -211,7 +248,11 @@ async def freeze_flow(
             "solana_transaction": {
                 "tx_signature": tx_signature,
                 "status": "confirmed" if not use_mock else "mock",
+<<<<<<< HEAD
                 "block_time": int(datetime.now(timezone.utc).timestamp()) if not use_mock else 0
+=======
+                "block_time": int(datetime.utcnow().timestamp()) if not use_mock else 0
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             },
             "badge_requirement": {
                 "required": True,
@@ -235,6 +276,7 @@ async def freeze_flow(
         except SchemaValidationError as e:
             print(f"Audit record validation failed: {e}")
         
+<<<<<<< HEAD
         # Broadcast real-time update via WebSocket
         if ws_manager and incident_id:
             try:
@@ -247,6 +289,8 @@ async def freeze_flow(
             except Exception as e:
                 print(f"[WARN] Failed to broadcast flow_frozen/denied: {e}")
         
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         return {
             "success": True,
             "action": action,

@@ -5,7 +5,11 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from typing import Dict, Any
 import base64
+<<<<<<< HEAD
 from datetime import datetime, timedelta, timezone
+=======
+from datetime import datetime, timedelta
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 from services.elevenlabs_service import ElevenLabsService
 from services.mongodb_service import MongoDBService
@@ -28,7 +32,11 @@ async def generate_alert_audio(incident_id: str):
     Generate audio alert for an incident using ElevenLabs TTS
     """
     # Rate limiting check
+<<<<<<< HEAD
     now = datetime.now(timezone.utc)
+=======
+    now = datetime.utcnow()
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     if incident_id in _last_alert_time:
         time_since_last = (now - _last_alert_time[incident_id]).total_seconds()
         if time_since_last < _rate_limit_seconds:
@@ -114,6 +122,7 @@ async def get_alert_audio(incident_id: str):
     Returns audio file directly
     """
     try:
+<<<<<<< HEAD
         # Check if audio file exists in cache
         from pathlib import Path
         audio_dir = Path("audio_cache")
@@ -133,6 +142,9 @@ async def get_alert_audio(incident_id: str):
             )
         
         # Generate audio if not cached
+=======
+        # Get incident
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         incident = await mongodb_service.get_incident(incident_id)
         if not incident:
             raise HTTPException(status_code=404, detail="Incident not found")
@@ -146,11 +158,14 @@ async def get_alert_audio(incident_id: str):
         result = await elevenlabs_service.text_to_speech(alert_text)
         
         if result["status"] in ["success", "mock"]:
+<<<<<<< HEAD
             # Cache the audio file
             audio_dir.mkdir(exist_ok=True)
             with open(audio_path, "wb") as f:
                 f.write(result["audio_data"])
             
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             # Return audio file directly
             return Response(
                 content=result["audio_data"],
@@ -158,8 +173,12 @@ async def get_alert_audio(incident_id: str):
                 headers={
                     "Content-Disposition": f"inline; filename=alert_{incident_id}.mp3",
                     "X-Request-ID": result["request_id"],
+<<<<<<< HEAD
                     "X-Latency-MS": str(result["latency_ms"]),
                     "Cache-Control": "public, max-age=3600"
+=======
+                    "X-Latency-MS": str(result["latency_ms"])
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 }
             )
         else:
@@ -169,6 +188,7 @@ async def get_alert_audio(incident_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+<<<<<<< HEAD
 
 
 @router.get("/play/{incident_id}")
@@ -178,3 +198,5 @@ async def play_incident_audio(incident_id: str):
     This endpoint is used for real-time audio announcements
     """
     return await get_alert_audio(incident_id)
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019

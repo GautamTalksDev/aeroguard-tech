@@ -30,7 +30,11 @@ except ImportError:
         HarmBlockThreshold = None
         GEMINI_NEW_API = False
 
+<<<<<<< HEAD
 from core.config import config
+=======
+from config import config
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 # IncidentAnalysis schema (matches TypeScript schema)
 INCIDENT_ANALYSIS_SCHEMA = {

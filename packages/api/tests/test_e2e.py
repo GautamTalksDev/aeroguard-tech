@@ -1,7 +1,10 @@
 """
 End-to-End Test Suite for AeroGuard API
 Tests real-time behavior without mocks
+<<<<<<< HEAD
 Verifies: incidents + WS + triage + audit + elevenlabs alert
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 """
 import pytest
 import httpx
@@ -20,8 +23,13 @@ TIMEOUT = 5.0
 
 @pytest.mark.asyncio
 async def test_health_endpoint_performance():
+<<<<<<< HEAD
     """Test /health returns < 200ms and never hangs"""
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=2.0) as client:
+=======
+    """Test /health returns < 200ms"""
+    async with httpx.AsyncClient(base_url=API_BASE_URL) as client:
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         start = time.time()
         response = await client.get("/health")
         latency_ms = (time.time() - start) * 1000
@@ -34,6 +42,7 @@ async def test_health_endpoint_performance():
 
 @pytest.mark.asyncio
 async def test_ready_endpoint_dependency_status():
+<<<<<<< HEAD
     """Test /ready returns dependency status and never hangs"""
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=3.0) as client:
         start = time.time()
@@ -42,6 +51,13 @@ async def test_ready_endpoint_dependency_status():
         
         assert response.status_code == 200, "Ready endpoint should return 200"
         assert latency_ms < 3000, f"Ready endpoint took {latency_ms:.2f}ms (should be < 3000ms)"
+=======
+    """Test /ready returns dependency status"""
+    async with httpx.AsyncClient(base_url=API_BASE_URL) as client:
+        response = await client.get("/ready")
+        
+        assert response.status_code == 200, "Ready endpoint should return 200"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         data = response.json()
         
         assert "status" in data, "Response should include 'status'"
@@ -52,13 +68,18 @@ async def test_ready_endpoint_dependency_status():
         assert "llm_provider_reachable" in system_status, "Should report LLM status"
         assert "websocket_active_connections" in system_status, "Should report WebSocket status"
         
+<<<<<<< HEAD
         print(f"✓ Ready endpoint returned status: {data['status']} in {latency_ms:.2f}ms")
+=======
+        print(f"✓ Ready endpoint returned status: {data['status']}")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         print(f"  MongoDB: {system_status['mongo_connected']}")
         print(f"  LLM: {system_status['llm_provider_reachable']}")
         print(f"  WebSocket connections: {system_status['websocket_active_connections']}")
 
 
 @pytest.mark.asyncio
+<<<<<<< HEAD
 async def test_options_preflight_never_hangs():
     """Test OPTIONS preflight requests return immediately"""
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=1.0) as client:
@@ -88,12 +109,17 @@ async def test_incidents_endpoint_never_hangs():
 
 
 @pytest.mark.asyncio
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 async def test_create_and_retrieve_incident():
     """Test POST create incident -> GET incidents includes it"""
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
         # Create incident
         incident_data = {
+<<<<<<< HEAD
             "incident_id": f"e2e_test_{int(time.time())}",
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "title": f"E2E Test Incident {datetime.utcnow().timestamp()}",
             "description": "End-to-end test incident",
             "type": "test",
@@ -107,7 +133,11 @@ async def test_create_and_retrieve_incident():
         }
         
         create_response = await client.post("/api/v1/incidents/", json=incident_data)
+<<<<<<< HEAD
         assert create_response.status_code in [200, 201], f"Failed to create incident: {create_response.text}"
+=======
+        assert create_response.status_code == 201, f"Failed to create incident: {create_response.text}"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         created_incident = create_response.json()
         incident_id = created_incident.get("incident_id") or created_incident.get("_id")
@@ -121,12 +151,16 @@ async def test_create_and_retrieve_incident():
         assert list_response.status_code == 200, "Failed to retrieve incidents"
         
         incidents = list_response.json().get("incidents", [])
+<<<<<<< HEAD
         found = any(
             inc.get("incident_id") == incident_id or 
             inc.get("_id") == incident_id or
             str(inc.get("_id")) == str(incident_id)
             for inc in incidents
         )
+=======
+        found = any(inc.get("incident_id") == incident_id or inc.get("_id") == incident_id for inc in incidents)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         assert found, f"Created incident {incident_id} not found in incidents list"
         print(f"✓ Retrieved incident from list")
@@ -141,6 +175,7 @@ async def test_websocket_real_time_events():
     create_time = None
     
     try:
+<<<<<<< HEAD
         ws = await asyncio.wait_for(websockets.connect(WS_URL), timeout=TIMEOUT)
         async with ws:
             print("✓ WebSocket connected")
@@ -158,6 +193,14 @@ async def test_websocket_real_time_events():
             async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
                 incident_data = {
                     "incident_id": f"ws_test_{int(time.time())}",
+=======
+        async with websockets.connect(WS_URL) as ws:
+            print("✓ WebSocket connected")
+            
+            # Create incident via HTTP
+            async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
+                incident_data = {
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "title": f"WS Test Incident {datetime.utcnow().timestamp()}",
                     "description": "WebSocket test incident",
                     "type": "test",
@@ -168,12 +211,17 @@ async def test_websocket_real_time_events():
                 
                 create_time = time.time()
                 create_response = await client.post("/api/v1/incidents/", json=incident_data)
+<<<<<<< HEAD
                 assert create_response.status_code in [200, 201]
+=======
+                assert create_response.status_code == 201
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 
                 created = create_response.json()
                 incident_id = created.get("incident_id") or created.get("_id")
                 print(f"✓ Created incident: {incident_id}")
             
+<<<<<<< HEAD
             # Wait for WebSocket event (check multiple messages)
             for _ in range(5):  # Check up to 5 messages
                 try:
@@ -196,16 +244,40 @@ async def test_websocket_real_time_events():
                             break
                 except asyncio.TimeoutError:
                     break
+=======
+            # Wait for WebSocket event
+            try:
+                message = await asyncio.wait_for(ws.recv(), timeout=2.0)
+                event_time = time.time()
+                data = json.loads(message)
+                
+                # Check if this is our incident
+                if data.get("event_type") in ["incident_created", "incidents_created"]:
+                    if data.get("incident_id") == incident_id or (
+                        data.get("data", {}).get("incident_id") == incident_id
+                    ):
+                        event_received = True
+                        latency = (event_time - create_time) * 1000
+                        print(f"✓ WebSocket event received in {latency:.2f}ms")
+                        assert latency < 1000, f"Event took {latency:.2f}ms (should be < 1000ms)"
+            except asyncio.TimeoutError:
+                pytest.fail("WebSocket did not receive event within 2 seconds")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
     
     except Exception as e:
         pytest.fail(f"WebSocket test failed: {str(e)}")
     
+<<<<<<< HEAD
     assert event_received, f"Should have received WebSocket event for incident {incident_id}"
+=======
+    assert event_received or incident_id, "Should have received WebSocket event or created incident"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 @pytest.mark.asyncio
 async def test_triage_endpoint_and_audit():
     """Test triage endpoint runs and persists; audit entry created"""
+<<<<<<< HEAD
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
         # Create triage request
         triage_request = {
@@ -214,6 +286,16 @@ async def test_triage_endpoint_and_audit():
                 {
                     "signal_id": "test_sig_1",
                     "type": "anomaly",
+=======
+    async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=10.0) as client:
+        # Create triage request
+        triage_request = {
+            "request_id": f"e2e_test_{int(datetime.utcnow().timestamp())}",
+            "signals": [
+                {
+                    "signal_id": "test_sig_1",
+                    "signal_type": "security",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "source": "test",
                     "timestamp": datetime.utcnow().isoformat(),
                     "value": 0.8,
@@ -221,7 +303,11 @@ async def test_triage_endpoint_and_audit():
                 },
                 {
                     "signal_id": "test_sig_2",
+<<<<<<< HEAD
                     "type": "threat",
+=======
+                    "signal_type": "security",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                     "source": "test",
                     "timestamp": datetime.utcnow().isoformat(),
                     "value": 0.6,
@@ -229,14 +315,22 @@ async def test_triage_endpoint_and_audit():
                 }
             ],
             "context": {
+<<<<<<< HEAD
                 "domain": "test",
+=======
+                "domain": "security",
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 "priority": "high",
                 "timeframe": "realtime"
             }
         }
         
         # Run triage
+<<<<<<< HEAD
         triage_response = await client.post("/api/v1/triage/request", json=triage_request)
+=======
+        triage_response = await client.post("/api/v1/triage/triage/request", json=triage_request)
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         assert triage_response.status_code == 200, f"Triage failed: {triage_response.text}"
         
         triage_result = triage_response.json()
@@ -248,7 +342,11 @@ async def test_triage_endpoint_and_audit():
         print(f"✓ Triage completed, created incident: {incident_id}")
         
         # Check audit log
+<<<<<<< HEAD
         await asyncio.sleep(1.0)  # Brief delay for audit to be written
+=======
+        await asyncio.sleep(0.5)  # Brief delay for audit to be written
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         audit_response = await client.get("/api/v1/audit/records?limit=50")
         assert audit_response.status_code == 200
         
@@ -265,7 +363,10 @@ async def test_elevenlabs_audio_endpoint():
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=15.0) as client:
         # Create a test incident first
         incident_data = {
+<<<<<<< HEAD
             "incident_id": f"audio_test_{int(time.time())}",
+=======
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
             "title": "Audio Test Incident",
             "description": "Testing audio generation",
             "type": "test",
@@ -275,7 +376,11 @@ async def test_elevenlabs_audio_endpoint():
         }
         
         create_response = await client.post("/api/v1/incidents/", json=incident_data)
+<<<<<<< HEAD
         assert create_response.status_code in [200, 201]
+=======
+        assert create_response.status_code == 201
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         incident_id = create_response.json().get("incident_id") or create_response.json().get("_id")
         print(f"✓ Created test incident: {incident_id}")
@@ -284,13 +389,18 @@ async def test_elevenlabs_audio_endpoint():
         audio_response = await client.post(f"/api/v1/audio/generate/{incident_id}")
         
         # Should succeed or return rate limit (if recently tested)
+<<<<<<< HEAD
         assert audio_response.status_code in [200, 429, 404], f"Audio generation failed: {audio_response.text}"
+=======
+        assert audio_response.status_code in [200, 429], f"Audio generation failed: {audio_response.text}"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         
         if audio_response.status_code == 200:
             audio_data = audio_response.json()
             assert "status" in audio_data, "Response should include status"
             
             if audio_data["status"] == "success":
+<<<<<<< HEAD
                 assert "audio_base64" in audio_data or "audio_url" in audio_data, "Should include audio data"
                 print(f"✓ Audio generated successfully (latency: {audio_data.get('latency_ms', 'N/A')}ms)")
             elif audio_data["status"] == "mock":
@@ -416,6 +526,43 @@ async def test_full_flow_incidents_ws_triage_audit_elevenlabs():
     print(f"\n✓ Full flow test completed successfully")
     print(f"  Incidents created: {len(incident_ids)}")
     print(f"  WS events received: {len(ws_events_received)}")
+=======
+                assert "audio_base64" in audio_data, "Should include audio data"
+                assert "audio_format" in audio_data, "Should include audio format"
+                assert len(audio_data["audio_base64"]) > 0, "Audio data should not be empty"
+                print(f"✓ Audio generated successfully (latency: {audio_data.get('latency_ms')}ms)")
+            elif audio_data["status"] == "mock":
+                print(f"✓ Audio generated in mock mode")
+        else:
+            print(f"✓ Audio endpoint rate limited (expected behavior)")
+
+
+@pytest.mark.asyncio
+async def test_solana_endpoint():
+    """Test Solana endpoint confirms transaction simulation ok"""
+    async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=TIMEOUT) as client:
+        # Test Solana health/status
+        try:
+            # Try to get Solana status from settings
+            settings_response = await client.get("/api/v1/settings/config")
+            assert settings_response.status_code == 200
+            
+            config = settings_response.json()
+            solana_enabled = config.get("services", {}).get("solana", {}).get("enabled", False)
+            
+            if solana_enabled:
+                # Test Solana connection
+                test_response = await client.post("/api/v1/settings/test/solana")
+                assert test_response.status_code == 200
+                
+                result = test_response.json()
+                assert result["status"] in ["pass", "mock"], f"Solana test failed: {result.get('message')}"
+                print(f"✓ Solana endpoint: {result['status']} - {result['message']}")
+            else:
+                print(f"✓ Solana in mock mode (no devnet configured)")
+        except Exception as e:
+            print(f"⚠ Solana test skipped: {str(e)}")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 
 
 # Test runner with helpful output

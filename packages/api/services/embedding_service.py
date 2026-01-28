@@ -10,15 +10,23 @@ import numpy as np
 
 class EmbeddingService:
     def __init__(self):
+<<<<<<< HEAD
         from core.config import config
         self.use_real_embeddings = config.USE_REAL_EMBEDDINGS
+=======
+        self.use_real_embeddings = os.getenv("USE_REAL_EMBEDDINGS", "false").lower() == "true"
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
         self.embedding_model = None
         self.embedding_dim = 384  # Standard embedding dimension
         
         if self.use_real_embeddings:
             try:
                 from sentence_transformers import SentenceTransformer
+<<<<<<< HEAD
                 model_name = config.EMBEDDING_MODEL
+=======
+                model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+>>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
                 self.embedding_model = SentenceTransformer(model_name)
                 self.embedding_dim = self.embedding_model.get_sentence_embedding_dimension()
                 print(f"Using real embeddings with model: {model_name}")
