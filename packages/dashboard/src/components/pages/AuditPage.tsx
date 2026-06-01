@@ -56,23 +56,15 @@ export default function AuditPage() {
     </div>
   );
       <div className="flex-1 overflow-hidden">
-        <AuditTimeline
-          records={records}
-          loading={loading}
-          onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
-          onExport={handleExport}
-export default function AuditPage() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-4">Audit Trail</h1>
-<p className="text-muted-foreground">Audit trail page - Coming soon</p>
+<AuditTimeline
+records={records}
+        loading={loading}
+        onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+        onExport={handleExport}
+      />
     </div>
-  )
-(No corrected lines needed - simply remove line 76 entirely as it contains only the extra closing brace `}`)
-
-</div>
-    </div>
-  );
-};
+)
+});
 
 export default AuditPage;
+I don't have access to the actual file content. Please provide the code excerpt around line 75 of `AuditPage.tsx` so I can identify and fix the syntax error.

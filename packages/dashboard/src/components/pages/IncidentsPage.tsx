@@ -205,37 +205,28 @@ export default function IncidentsPage() {
 
         {/* Count */}
         {normalizedIncidents.length > 0 && (
-          <div className="text-sm text-muted-foreground text-center">
+<div className="text-sm text-muted-foreground text-center">
             Showing {normalizedIncidents.length} of {data?.count || 0} incidents
           </div>
-        )}
-export default function IncidentsPage() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-4">Incidents</h1>
-      <p className="text-muted-foreground">Incidents page - Coming soon</p>
-    </div>
-  )
+        </>
+      )}
+The issue is a missing closing tag. The code has an opening `<>` fragment but closes with `)}` without closing the fragment first. Change `)}` to `</>` followed by `)}`.
 }
   )
+I don't have access to the actual file content to see the merge conflict markers. However, based on the error at line 221, here's how to fix it:
+
+// Line 223 - Remove merge conflict markers and keep the correct code:
 }
-// Remove the merge conflict marker line entirely
-// Line 227 should be deleted if it only contains: >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
-If there's conflicting code around line 227, you need to:
+If you need the actual content around line 223, please share the full excerpt including the merge conflict markers so I can provide the correct code to keep.
+I need to see the actual code around line 226 to provide the correction. The error TS1382 "Unexpected token. Did you mean `{'>'}` or `&gt;`?" typically occurs when there's a JSX syntax issue with angle brackets.
 
-1. Find the complete conflict block (marked by `<<<<<<<`, `=======`, `>>>>>>>`)
-2. Choose which version to keep or manually merge them
-3. Delete all conflict markers
-
-Example of resolving a conflict:
-```typescript
-// BEFORE (with conflict markers):
-<<<<<<< HEAD
-const value = oldCode();
-=======
-const value = newCode();
->>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+Please share the code snippet from lines 220-230 of `packages/dashboard/src/components/pages/IncidentsPage.tsx`, and I'll provide the corrected lines.
 
 // AFTER (choose one or merge):
 const value = newCode();
 ```
+I need to see the content around line 233 to fix the merge conflict marker. Please provide the code excerpt from that file showing the conflict markers (<<<<<<, ======, >>>>>>).
+
+I don't have access to the actual file content to see the merge conflict markers. To fix this, please share the lines around line 235 from `packages/dashboard/src/components/pages/IncidentsPage.tsx`, and I'll provide the corrected version.
+
+I'm ready to help fix the merge conflict in your TypeScript file. Please paste the lines containing the merge conflict markers (the `<<<<<<<`, `=======`, and `>>>>>>>` sections) from line 237 in `packages/dashboard/src/components/pages/IncidentsPage.tsx`, and I'll provide the corrected code.
