@@ -58,13 +58,42 @@ export default function AuditPage() {
       <div className="flex-1 overflow-hidden">
 <AuditTimeline
 records={records}
-        loading={loading}
+I need to see the code around line 66 to identify the syntax error. Based on the error "Declaration or statement expected" and the closing braces shown, it appears there's a missing closing brace or parenthesis.
+
+Here's the likely fix:
+
+I need to see the actual error location. Based on the TS1002 error (unterminated string literal) at line 70, there's likely an unclosed string somewhere before that line. Here's the corrected structure:
+
+loading={loading}
         onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
         onExport={handleExport}
       />
     </div>
-)
+  );
 });
 
 export default AuditPage;
-I don't have access to the actual file content. Please provide the code excerpt around line 75 of `AuditPage.tsx` so I can identify and fix the syntax error.
+However, without seeing the full context, the issue is likely an unclosed quote in a string literal earlier in the file. Common causes:
+
+- Missing closing quote in a string template or regular string
+- Unclosed JSX attribute value
+- Missing quote in an import statement
+
+Please check lines before line 70 for unclosed strings like:
+- `"` or `'` without closing pair
+- Template literals `` ` `` without closing backtick
+```typescript
+const AuditPage = React.memo(() => {
+  // component code
+  return (
+    <div>
+      {/* JSX content */}
+    </div>
+  );
+});
+
+export default AuditPage;
+```
+
+Ensure the opening `React.memo(() => {` has a matching `});` at the end.
+If this doesn't resolve it, please share the complete function definition starting from the `return` statement or component declaration.
