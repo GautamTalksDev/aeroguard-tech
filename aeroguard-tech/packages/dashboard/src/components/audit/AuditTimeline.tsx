@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,28 +9,50 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Search, Download, Clock, ScanFace, Activity, Code, User } from 'lucide-react'
 import { format } from 'date-fns'
 
+interface Actor {
+    actor_id: string
+    actor_type: string
+    role?: string
+}
+
+interface Resource {
+    resource_id: string
+    resource_type: string
+}
+
 interface AuditRecord {
     audit_id: string
     timestamp: string
     action_type: string
-    actor: {
-        actor_id: string
-        actor_type: string
-        role?: string
-    }
+    actor: Actor
     description: string
-    resource?: {
-        resource_id: string
-        resource_type: string
-    }
-    metadata?: any
+    resource?: Resource
+    metadata?: Record<string, unknown>
+}
+
+interface FilterOptions {
+    search?: string
+    type?: string
 }
 
 interface AuditTimelineProps {
     records: AuditRecord[]
     loading: boolean
-    onFilterChange: (filters: any) => void
+    onFilterChange: (filters: FilterOptions) => void
     onExport: () => void
+}
+
+const ACTION_TYPE_OPTIONS = [
+    { value: 'all', label: 'All Actions' },
+    { value: 'signal_ingest', label: 'Ingestion' },
+    { value: 'triage_run', label: 'Triage' },
+    { value: 'incident_update', label: 'Updates' },
+    { value: 'dispatch', label: 'Dispatch' },
+] as const
+
+const ACTOR_TYPE_LABELS: Record<string, string> = {
+    system: 'AeroGuard System',
+    ai: 'AI Agent',
 }
 
 export default function AuditTimeline({ records, loading, onFilterChange, onExport }: AuditTimelineProps) {
@@ -38,23 +60,52 @@ export default function AuditTimeline({ records, loading, onFilterChange, onExpo
     const [search, setSearch] = useState('')
     const [typeFilter, setTypeFilter] = useState<string>('all')
 
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault()
-        onFilterChange({ search, type: typeFilter === 'all' ? undefined : typeFilter })
-    }
+    const handleSearch = useCallback(
+        (e: React.FormEvent) => {
+            e.preventDefault()
+            onFilterChange({
+                search: search || undefined,
+                type: typeFilter === 'all' ? undefined : typeFilter,
+            })
+        },
+        [search, typeFilter, onFilterChange]
+    )
 
-    const getIconForAction = (action: string) => {
+    const handleTypeFilterChange = useCallback(
+        (value: string) => {
+            setTypeFilter(value)
+            onFilterChange({
+                search: search || undefined,
+                type: value === 'all' ? undefined : value,
+            })
+        },
+        [search, onFilterChange]
+    )
+
+    const getIconForAction = (action: string): React.ReactNode => {
         if (action.includes('ingest')) return <Activity className="w-4 h-4 text-blue-500" />
         if (action.includes('triage')) return <ScanFace className="w-4 h-4 text-purple-500" />
         if (action.includes('dispatch') || action.includes('freeze')) return <Code className="w-4 h-4 text-orange-500" />
         return <Clock className="w-4 h-4 text-gray-500" />
     }
 
-    const getActorLabel = (actor: any) => {
-        if (actor.actor_type === 'system') return 'AeroGuard System'
-        if (actor.actor_type === 'ai') return 'AI Agent'
-        return actor.actor_id
+    const getActorLabel = (actor: Actor): string => {
+        return ACTOR_TYPE_LABELS[actor.actor_type] || actor.actor_id
     }
+
+    const formatTimestamp = (timestamp: string): string => {
+        try {
+            return format(new Date(timestamp), 'MMM dd HH:mm:ss')
+        } catch {
+            return 'Invalid date'
+        }
+    }
+
+    const getMetadataKeyCount = (metadata: Record<string, unknown> | undefined): number => {
+        return metadata ? Object.keys(metadata).length : 0
+    }
+
+    const closeDetailsSheet = () => setSelectedRecord(null)
 
     return (
         <div className="h-full flex flex-col gap-4">
@@ -68,25 +119,23 @@ export default function AuditTimeline({ records, loading, onFilterChange, onExpo
                             className="pl-9 h-9"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            aria-label="Search audit logs"
                         />
                     </div>
-                    <Select value={typeFilter} onValueChange={(val: string) => {
-                        setTypeFilter(val)
-                        onFilterChange({ search, type: val === 'all' ? undefined : val })
-                    }}>
-                        <SelectTrigger className="w-[150px] h-9">
+                    <Select value={typeFilter} onValueChange={handleTypeFilterChange}>
+                        <SelectTrigger className="w-[150px] h-9" aria-label="Filter by action type">
                             <SelectValue placeholder="Action Type" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Actions</SelectItem>
-                            <SelectItem value="signal_ingest">Ingestion</SelectItem>
-                            <SelectItem value="triage_run">Triage</SelectItem>
-                            <SelectItem value="incident_update">Updates</SelectItem>
-                            <SelectItem value="dispatch">Dispatch</SelectItem>
+                            {ACTION_TYPE_OPTIONS.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </form>
-                <Button variant="outline" size="sm" onClick={onExport}>
+                <Button variant="outline" size="sm" onClick={onExport} aria-label="Export audit logs as CSV">
                     <Download className="w-4 h-4 mr-2" />
                     Export CSV
                 </Button>
@@ -119,98 +168,17 @@ export default function AuditTimeline({ records, loading, onFilterChange, onExpo
                                             key={record.audit_id}
                                             className="hover:bg-muted/30 cursor-pointer transition-colors"
                                             onClick={() => setSelectedRecord(record)}
+                                            role="button"
+                                            tabIndex={0}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    setSelectedRecord(record)
+                                                }
+                                            }}
                                         >
                                             <td className="p-3 font-mono text-xs text-muted-foreground">
-                                                {format(new Date(record.timestamp), 'MMM dd HH:mm:ss')}
+                                                {formatTimestamp(record.timestamp)}
                                             </td>
                                             <td className="p-3">
                                                 <div className="flex items-center gap-2">
-                                                    <User className="w-3 h-3 text-muted-foreground" />
-                                                    <span className="font-medium truncate max-w-[120px]" title={record.actor.actor_id}>
-                                                        {getActorLabel(record.actor)}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="p-3">
-                                                <Badge variant="outline" className="font-normal flex w-fit items-center gap-1.5">
-                                                    {getIconForAction(record.action_type)}
-                                                    {record.action_type.replace('_', ' ')}
-                                                </Badge>
-                                            </td>
-                                            <td className="p-3">
-                                                <div className="truncate max-w-[400px]" title={record.description}>
-                                                    {record.description}
-                                                </div>
-                                            </td>
-                                            <td className="p-3 font-mono text-xs text-muted-foreground">
-                                                {Object.keys(record.metadata || {}).length} keys
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </ScrollArea>
-            </div>
-
-            {/* Details Sheet */}
-            <Sheet open={!!selectedRecord} onOpenChange={(open: boolean) => !open && setSelectedRecord(null)}>
-                <SheetContent className="sm:max-w-xl overflow-y-auto">
-                    <SheetHeader>
-                        <SheetTitle>Audit Record Details</SheetTitle>
-                        <SheetDescription className="font-mono text-xs">
-                            ID: {selectedRecord?.audit_id}
-                        </SheetDescription>
-                    </SheetHeader>
-
-                    {selectedRecord && (
-                        <div className="mt-6 space-y-6">
-                            <div className="space-y-1">
-                                <h4 className="text-sm font-medium text-muted-foreground">Timestamp</h4>
-                                <div className="text-sm font-mono bg-muted p-2 rounded">
-                                    {selectedRecord.timestamp}
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <h4 className="text-sm font-medium text-muted-foreground">Actor</h4>
-                                    <Card className="p-3 text-sm">
-                                        <div className="font-medium">{selectedRecord.actor.actor_id}</div>
-                                        <div className="text-xs text-muted-foreground">{selectedRecord.actor.actor_type} | {selectedRecord.actor.role || 'N/A'}</div>
-                                    </Card>
-                                </div>
-                                <div className="space-y-1">
-                                    <h4 className="text-sm font-medium text-muted-foreground">Resource</h4>
-                                    <Card className="p-3 text-sm">
-                                        <div className="font-medium truncate" title={selectedRecord.resource?.resource_id}>
-                                            {selectedRecord.resource?.resource_id || 'N/A'}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">{selectedRecord.resource?.resource_type || 'System'}</div>
-                                    </Card>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <h4 className="text-sm font-medium text-muted-foreground">Action Description</h4>
-                                <div className="p-3 bg-muted/30 rounded border border-border text-sm">
-                                    {selectedRecord.description}
-                                </div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <h4 className="text-sm font-medium text-muted-foreground">Metadata Payload</h4>
-                                <ScrollArea className="h-[300px] w-full rounded-md border bg-muted p-4">
-                                    <pre className="text-xs font-mono">
-                                        {JSON.stringify(selectedRecord.metadata, null, 2)}
-                                    </pre>
-                                </ScrollArea>
-                            </div>
-                        </div>
-                    )}
-                </SheetContent>
-            </Sheet>
-        </div>
-    )
-}
+                                                    <User className="w-3 h-3 text
