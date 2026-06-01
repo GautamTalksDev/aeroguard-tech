@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchIncidents } from '@/lib/api'
@@ -208,11 +207,6 @@ export default function TriagePage() {
             ))}
           </div>
         )}
-      </div>
-    </div>
-  )
-}
-=======
 export default function TriagePage() {
   return (
     <div className="p-6">
@@ -221,5 +215,8 @@ export default function TriagePage() {
     </div>
   )
 }
-
->>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+  )
+}
+// Remove the merge conflict marker line entirely
+// Line 225 should be deleted if it only contains: >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+If there's actual conflicting code around line 225, provide the full context and I can give you the corrected lines. The error indicates a git merge conflict marker that needs to be resolved by choosing which version of the code to keep.

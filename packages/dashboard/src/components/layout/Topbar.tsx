@@ -65,28 +65,24 @@ export default function Topbar({
     { value: 'new', label: 'New' },
     { value: 'triaging', label: 'Triaging' },
     { value: 'dispatched', label: 'Dispatched' },
-    { value: 'resolved', label: 'Resolved' },
-    { value: 'flagged', label: 'Flagged' },
-  ]
-
-  return (
-<<<<<<< HEAD
-    <header
-=======
-    <header 
->>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+<header
       className="h-16 bg-panel border-b border-border flex items-center justify-between px-4 lg:px-6 fixed top-0 left-0 lg:left-64 right-0 z-30"
-      role="banner"
+role="banner"
     >
-      <div className="flex items-center gap-4 flex-1">
-        {/* Search */}
-        <div className="relative w-48 lg:w-64">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search incidents..."
-            value={searchValue}
-            onChange={(e) => onSearchChange?.(e.target.value)}
+<div className="flex items-center gap-4 flex-1">
+  {/* Search */}
+  <div className="relative w-48 lg:w-64">
+    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+    <input
+      type="text"
+      placeholder="Search incidents..."
+      value={searchValue}
+      onChange={(e) => onSearchChange?.(e.target.value)}
+      className="w-full px-3 py-2 pl-10 text-sm border rounded-md"
+    />
+  </div>
+</div>
+        </div>
             aria-label="Search incidents"
             className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-md text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background transition-all duration-200"
           />

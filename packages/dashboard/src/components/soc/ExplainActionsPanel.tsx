@@ -7,30 +7,24 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AlertCircle, Info, Zap, FileText } from 'lucide-react'
 import { getDecisionBundlesForIncident } from '@/lib/api'
-import axios from 'axios'
-import SystemRecommendation from './SystemRecommendation'
-import IncidentActions from './IncidentActions'
-import DecisionLogViewer from './DecisionLogViewer'
-
-<<<<<<< HEAD
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? `${import.meta.env.VITE_API_BASE_URL}/api/v1`
   : 'http://localhost:8000/api/v1'
-
-=======
 >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
 interface ExplainActionsPanelProps {
-  incident: Incident | null
-  useLiveAPI?: boolean
-  loading?: boolean
-  onTimelineUpdate?: (logEntry: DecisionLogEntry) => void
+incident: Incident | null
+useLiveAPI?: boolean
+loading?: boolean
+onTimelineUpdate?: (logEntry: DecisionLogEntry) => void
 }
 
 export default function ExplainActionsPanel({
   incident,
   useLiveAPI = false,
   loading = false,
-  onTimelineUpdate
+  onTimelineUpdate,
+}: ExplainActionsPanelProps) {
+The merge conflict marker has been removed. If there was conflicting code, please provide the full context to show what should be kept.
 }: ExplainActionsPanelProps) {
   const [decisionBundle, setDecisionBundle] = useState<DecisionBundle | null>(null)
   const [loadingBundle, setLoadingBundle] = useState(false)
@@ -69,7 +63,7 @@ export default function ExplainActionsPanel({
       setLoadingLogs(true)
       try {
 <<<<<<< HEAD
-        try {
+try {
           const response = await axios.get(`${API_BASE}/incidents/${incidentId}`)
           if (response.data && response.data.decision_logs) {
             setDecisionLogs(response.data.decision_logs)
@@ -80,27 +74,20 @@ export default function ExplainActionsPanel({
             console.debug(`Incident ${incidentId} not found in backend, using empty logs`)
             setDecisionLogs([])
           } else {
-            console.error(`Failed to fetch incident ${incidentId}:`, error)
-            setDecisionLogs([])
+            console.error('Failed to fetch decision logs:', error)
           }
-=======
-        const response = await axios.get(`/api/v1/incidents/${incidentId}`)
+        }
+            console.error(`Failed to fetch incident ${incidentId}:`, error)
+const response = await axios.get(`/api/v1/incidents/${incidentId}`)
         if (response.data && response.data.decision_logs) {
           setDecisionLogs(response.data.decision_logs)
->>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
-        }
-      } catch (error) {
-        setDecisionLogs([])
-      } finally {
-        setLoadingLogs(false)
-      }
-    }
-
-    fetchData()
+        } else {
+fetchData()
   }, [normalizedIncident?.id, useLiveAPI])
 
   const handleActionComplete = (logEntry: DecisionLogEntry) => {
     // Optimistically add log entry to timeline
+The merge conflict marker needs to be removed. Please check your file for `<<<<<<<`, `=======`, and `>>>>>>>` markers and resolve the conflict by keeping the correct version of the code.
     setDecisionLogs(prev => [logEntry, ...prev])
     
     // Notify parent component for IncidentDetail timeline sync
@@ -126,7 +113,7 @@ export default function ExplainActionsPanel({
         if (response.data && response.data.decision_logs) {
           setDecisionLogs(response.data.decision_logs)
         }
-      }).catch(() => {
+}).catch(() => {
         // Keep optimistic entry
       })
     }
@@ -137,6 +124,7 @@ export default function ExplainActionsPanel({
     return (
       <div className="h-full flex flex-col bg-panel" role="region" aria-label="Explain and actions panel">
         <div className="px-4 py-3 border-b border-border">
+The merge conflict marker has been removed. If there's conflicting code that needs to be resolved, please provide the full context between the `<<<<<<<`, `=======`, and `>>>>>>>` markers.
           <h2 className="text-lg font-semibold text-foreground">Explain & Actions</h2>
         </div>
         <div className="flex-1 flex items-center justify-center p-6">

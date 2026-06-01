@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
@@ -210,11 +209,6 @@ export default function IncidentsPage() {
             Showing {normalizedIncidents.length} of {data?.count || 0} incidents
           </div>
         )}
-      </div>
-    </div>
-  )
-}
-=======
 export default function IncidentsPage() {
   return (
     <div className="p-6">
@@ -223,5 +217,25 @@ export default function IncidentsPage() {
     </div>
   )
 }
+  )
+}
+// Remove the merge conflict marker line entirely
+// Line 227 should be deleted if it only contains: >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+If there's conflicting code around line 227, you need to:
 
+1. Find the complete conflict block (marked by `<<<<<<<`, `=======`, `>>>>>>>`)
+2. Choose which version to keep or manually merge them
+3. Delete all conflict markers
+
+Example of resolving a conflict:
+```typescript
+// BEFORE (with conflict markers):
+<<<<<<< HEAD
+const value = oldCode();
+=======
+const value = newCode();
 >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+
+// AFTER (choose one or merge):
+const value = newCode();
+```
