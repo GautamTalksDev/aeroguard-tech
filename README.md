@@ -252,6 +252,9 @@ ELEVENLABS_API_KEY=your_key
 
 ## Documentation
 
+- **[Documentation index](docs/README.md)**: Find setup, architecture, testing, and integration guides.
+- **[Contributing guide](CONTRIBUTING.md)**: Prepare a focused change and record validation.
+- **[Local development reference](docs/LOCAL_DEVELOPMENT.md)**: Working directories, commands, and troubleshooting.
 - **API Documentation**: http://127.0.0.1:8000/docs (when running)
 - **Testing Guide**: `packages/api/TESTING.md`
 - **Environment Variables**: `packages/api/.env.example`
