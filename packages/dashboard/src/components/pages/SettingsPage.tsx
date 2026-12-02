@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState, useEffect } from 'react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -260,11 +259,6 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
-    </div>
-  )
-}
-=======
 export default function SettingsPage() {
   return (
     <div className="p-6">
@@ -273,5 +267,27 @@ export default function SettingsPage() {
     </div>
   )
 }
+  )
+}
+// Remove the merge conflict marker line entirely
+// Line 277 should be deleted if it only contains: >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+If there's conflicting code around line 277, you need to:
 
+1. Locate the full conflict block (marked by `<<<<<<<`, `=======`, `>>>>>>>`)
+2. Choose which version to keep or manually merge both versions
+3. Delete all conflict markers
+
+Example of resolving a conflict:
+```typescript
+// BEFORE (with conflict markers):
+<<<<<<< HEAD
+const value = oldCode();
+=======
+const value = newCode();
 >>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
+
+// AFTER (choose one or merge):
+const value = newCode();
+```
+
+Please share the full conflict block around line 277 for a specific fix.
