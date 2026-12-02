@@ -1,66 +1,81 @@
-import React, { useState, useEffect } from 'react'
-import axios from 'axios'
+import React, { useState, useEffect, useCallback } from 'react'
+import axios, { AxiosError } from 'axios'
+
+interface Actor {
+  actor_id: string
+  actor_type: string
+}
+
+interface SolanaTransaction {
+  tx_signature: string
+  status: string
+  block_time?: number
+}
 
 interface AuditRecord {
   audit_id: string
   timestamp: string
   action_type: string
-  actor: {
-    actor_id: string
-    actor_type: string
-  }
-  solana_transaction?: {
-    tx_signature: string
-    status: string
-    block_time?: number
-  }
+  actor: Actor
+  solana_transaction?: SolanaTransaction
   rationale?: string
-  metadata?: any
+  metadata?: Record<string, unknown>
 }
 
-function AuditPanel() {
+interface ApiResponse {
+  records: AuditRecord[]
+}
+
+const AUDIT_REFRESH_INTERVAL = 5000
+const AUDIT_RECORDS_LIMIT = 20
+const ACTOR_ID_DISPLAY_LENGTH = 20
+
+const ACTION_COLOR_MAP: Record<string, string> = {
+  investigate: '#4CAF50',
+  ignore: '#9E9E9E',
+  escalate: '#f44336',
+  freeze_flow: '#FF9800',
+  deny_flow: '#f44336',
+}
+
+const DEFAULT_ACTION_COLOR = '#667eea'
+
+function AuditPanel(): React.ReactElement {
   const [auditRecords, setAuditRecords] = useState<AuditRecord[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState<AuditRecord | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    loadAuditRecords()
-    
-    // Refresh every 5 seconds
-    const interval = setInterval(loadAuditRecords, 5000)
-    return () => clearInterval(interval)
-  }, [])
-
-  const loadAuditRecords = async () => {
+  const loadAuditRecords = useCallback(async () => {
     setIsLoading(true)
+    setError(null)
     try {
-      const response = await axios.get('/api/v1/audit/records?limit=20')
+      const response = await axios.get<ApiResponse>(
+        `/api/v1/audit/records?limit=${AUDIT_RECORDS_LIMIT}`
+      )
       setAuditRecords(response.data.records || [])
-    } catch (error: any) {
-      console.error('Failed to load audit records:', error)
+    } catch (err) {
+      const axiosError = err as AxiosError
+      setError(
+        axiosError.message || 'Failed to load audit records'
+      )
     } finally {
       setIsLoading(false)
     }
+  }, [])
+
+  useEffect(() => {
+    loadAuditRecords()
+
+    const interval = setInterval(loadAuditRecords, AUDIT_REFRESH_INTERVAL)
+    return () => clearInterval(interval)
+  }, [loadAuditRecords])
+
+  const getActionColor = (actionType: string): string => {
+    return ACTION_COLOR_MAP[actionType] || DEFAULT_ACTION_COLOR
   }
 
-  const getActionColor = (actionType: string) => {
-    switch (actionType) {
-      case 'investigate':
-        return '#4CAF50'
-      case 'ignore':
-        return '#9E9E9E'
-      case 'escalate':
-        return '#f44336'
-      case 'freeze_flow':
-        return '#FF9800'
-      case 'deny_flow':
-        return '#f44336'
-      default:
-        return '#667eea'
-    }
-  }
-
-  const formatTimestamp = (timestamp: string) => {
+  const formatTimestamp = (timestamp: string): string => {
     try {
       return new Date(timestamp).toLocaleString()
     } catch {
@@ -68,14 +83,28 @@ function AuditPanel() {
     }
   }
 
+  const formatActionType = (actionType: string): string => {
+    return actionType.replace(/_/g, ' ')
+  }
+
+  const handleRecordSelect = (record: AuditRecord): void => {
+    setSelectedRecord(record)
+  }
+
+  const handleCloseDetail = (): void => {
+    setSelectedRecord(null)
+  }
+
   return (
     <div style={{ padding: '1rem' }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: '1rem'
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '1rem',
+        }}
+      >
         <h3 style={{ color: '#333' }}>📋 Audit Trail</h3>
         <button
           onClick={loadAuditRecords}
@@ -88,21 +117,41 @@ function AuditPanel() {
             borderRadius: '6px',
             cursor: isLoading ? 'not-allowed' : 'pointer',
             fontSize: '0.85rem',
-            opacity: isLoading ? 0.6 : 1
+            opacity: isLoading ? 0.6 : 1,
           }}
+          aria-label="Refresh audit records"
         >
           {isLoading ? 'Loading...' : '🔄 Refresh'}
         </button>
       </div>
 
+      {error && (
+        <div
+          style={{
+            padding: '1rem',
+            marginBottom: '1rem',
+            background: '#ffebee',
+            border: '1px solid #ef5350',
+            borderRadius: '8px',
+            color: '#c62828',
+            fontSize: '0.9rem',
+          }}
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+
       {auditRecords.length === 0 ? (
-        <div style={{
-          padding: '2rem',
-          textAlign: 'center',
-          background: '#fff',
-          borderRadius: '8px',
-          color: '#999'
-        }}>
+        <div
+          style={{
+            padding: '2rem',
+            textAlign: 'center',
+            background: '#fff',
+            borderRadius: '8px',
+            color: '#999',
+          }}
+        >
           No audit records yet
         </div>
       ) : (
@@ -110,36 +159,54 @@ function AuditPanel() {
           {auditRecords.map((record) => (
             <div
               key={record.audit_id}
-              onClick={() => setSelectedRecord(record)}
+              onClick={() => handleRecordSelect(record)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  handleRecordSelect(record)
+                }
+              }}
               style={{
                 background: '#fff',
                 padding: '1rem',
                 borderRadius: '8px',
-                border: selectedRecord?.audit_id === record.audit_id
-                  ? '2px solid #667eea'
-                  : '1px solid #ddd',
+                border:
+                  selectedRecord?.audit_id === record.audit_id
+                    ? '2px solid #667eea'
+                    : '1px solid #ddd',
                 cursor: 'pointer',
-                transition: 'all 0.3s'
+                transition: 'all 0.3s',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'start',
+                }}
+              >
                 <div style={{ flex: 1 }}>
-                  <div style={{ 
-                    display: 'flex', 
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    marginBottom: '0.5rem'
-                  }}>
-                    <span style={{
-                      padding: '0.25rem 0.75rem',
-                      background: getActionColor(record.action_type),
-                      color: 'white',
-                      borderRadius: '12px',
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      textTransform: 'uppercase'
-                    }}>
-                      {record.action_type.replace('_', ' ')}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <span
+                      style={{
+                        padding: '0.25rem 0.75rem',
+                        background: getActionColor(record.action_type),
+                        color: 'white',
+                        borderRadius: '12px',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {formatActionType(record.action_type)}
                     </span>
                     <span style={{ fontSize: '0.85rem', color: '#999' }}>
                       {formatTimestamp(record.timestamp)}
@@ -147,168 +214,34 @@ function AuditPanel() {
                   </div>
 
                   {record.rationale && (
-                    <div style={{
-                      fontSize: '0.9rem',
-                      color: '#333',
-                      marginBottom: '0.5rem',
-                      fontStyle: 'italic'
-                    }}>
+                    <div
+                      style={{
+                        fontSize: '0.9rem',
+                        color: '#333',
+                        marginBottom: '0.5rem',
+                        fontStyle: 'italic',
+                      }}
+                    >
                       "{record.rationale}"
                     </div>
                   )}
 
                   <div style={{ fontSize: '0.85rem', color: '#666' }}>
-                    Actor: {record.actor.actor_id.substring(0, 20)}...
+                    Actor: {record.actor.actor_id.substring(0, ACTOR_ID_DISPLAY_LENGTH)}...
                   </div>
 
                   {record.solana_transaction && (
-                    <div style={{
-                      marginTop: '0.5rem',
-                      padding: '0.5rem',
-                      background: '#f5f5f5',
-                      borderRadius: '6px',
-                      fontSize: '0.8rem',
-                      fontFamily: 'monospace'
-                    }}>
+                    <div
+                      style={{
+                        marginTop: '0.5rem',
+                        padding: '0.5rem',
+                        background: '#f5f5f5',
+                        borderRadius: '6px',
+                        fontSize: '0.8rem',
+                        fontFamily: 'monospace',
+                      }}
+                    >
                       <div style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>
                         Solana Transaction:
                       </div>
-                      <div style={{ color: '#667eea', wordBreak: 'break-all' }}>
-                        {record.solana_transaction.tx_signature}
-                      </div>
-                      <div style={{ color: '#999', marginTop: '0.25rem' }}>
-                        Status: {record.solana_transaction.status}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Detail View */}
-      {selectedRecord && (
-        <div style={{
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          background: 'white',
-          padding: '2rem',
-          borderRadius: '12px',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.2)',
-          maxWidth: '600px',
-          width: '90%',
-          maxHeight: '80vh',
-          overflow: 'auto',
-          zIndex: 1000
-        }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '1rem'
-          }}>
-            <h3 style={{ color: '#333' }}>Audit Record Details</h3>
-            <button
-              onClick={() => setSelectedRecord(null)}
-              style={{
-                background: '#f5f5f5',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                cursor: 'pointer',
-                fontSize: '1.2rem'
-              }}
-            >
-              ×
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <strong>Action Type:</strong> {selectedRecord.action_type}
-            </div>
-            <div>
-              <strong>Timestamp:</strong> {formatTimestamp(selectedRecord.timestamp)}
-            </div>
-            <div>
-              <strong>Actor:</strong> {selectedRecord.actor.actor_id}
-            </div>
-            {selectedRecord.rationale && (
-              <div>
-                <strong>Rationale:</strong>
-                <div style={{
-                  marginTop: '0.5rem',
-                  padding: '0.75rem',
-                  background: '#f5f5f5',
-                  borderRadius: '6px',
-                  fontStyle: 'italic'
-                }}>
-                  {selectedRecord.rationale}
-                </div>
-              </div>
-            )}
-            {selectedRecord.solana_transaction && (
-              <div>
-                <strong>Solana Transaction:</strong>
-                <div style={{
-                  marginTop: '0.5rem',
-                  padding: '0.75rem',
-                  background: '#f5f5f5',
-                  borderRadius: '6px',
-                  fontFamily: 'monospace',
-                  fontSize: '0.85rem',
-                  wordBreak: 'break-all'
-                }}>
-                  <div><strong>Signature:</strong> {selectedRecord.solana_transaction.tx_signature}</div>
-                  <div><strong>Status:</strong> {selectedRecord.solana_transaction.status}</div>
-                  {selectedRecord.solana_transaction.block_time && (
-                    <div><strong>Block Time:</strong> {selectedRecord.solana_transaction.block_time}</div>
-                  )}
-                </div>
-              </div>
-            )}
-            {selectedRecord.metadata && (
-              <div>
-                <strong>Metadata:</strong>
-                <pre style={{
-                  marginTop: '0.5rem',
-                  padding: '0.75rem',
-                  background: '#f5f5f5',
-                  borderRadius: '6px',
-                  fontSize: '0.85rem',
-                  overflow: 'auto'
-                }}>
-                  {JSON.stringify(selectedRecord.metadata, null, 2)}
-                </pre>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Overlay */}
-      {selectedRecord && (
-        <div
-          onClick={() => setSelectedRecord(null)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0,0,0,0.5)',
-            zIndex: 999
-          }}
-        />
-      )}
-    </div>
-  )
-}
-
-export default AuditPanel
-
+                      <div style={{ color: '#667eea', wordBreak: 'break-all' }

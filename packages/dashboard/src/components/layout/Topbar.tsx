@@ -60,53 +60,48 @@ export default function Topbar({
     { value: 'critical', label: 'Critical' },
   ]
 
-  const statusOptions = [
-    { value: '', label: 'All Statuses' },
-    { value: 'new', label: 'New' },
-    { value: 'triaging', label: 'Triaging' },
-    { value: 'dispatched', label: 'Dispatched' },
-    { value: 'resolved', label: 'Resolved' },
-    { value: 'flagged', label: 'Flagged' },
-  ]
+<header
+  className="h-16 bg-panel border-b border-border flex items-center justify-between px-4 lg:px-6 fixed top-0 left-0 lg:left-64 right-0 z-30"
+  role="banner"
+>
+<div className="flex items-center gap-4 flex-1">
+    {/* Search */}
+<div className="relative w-48 lg:w-64">
+      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <input
+        type="text"
+        placeholder="Search incidents..."
+        value={searchValue}
+        onChange={(e) => onSearchChange?.(e.target.value)}
+<button className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accent transition-colors">
+  <Filter className="w-4 h-4" />
+</button>
+{showFilters && (
+  <button
+    onClick={() => setShowFilters(false)}
+    className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900"
+  >
+    Hide Filters
+    {(severityFilter || statusFilter) && (
+      <span className="ml-1 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
+        {(severityFilter ? 1 : 0) + (statusFilter ? 1 : 0)}
+      </span>
+    )}
+  </button>
+)}
 
-  return (
-<<<<<<< HEAD
-    <header
-=======
-    <header 
->>>>>>> bcadbfbbaab7d284e24cb2f7f46a6740a3a40019
-      className="h-16 bg-panel border-b border-border flex items-center justify-between px-4 lg:px-6 fixed top-0 left-0 lg:left-64 right-0 z-30"
-      role="banner"
-    >
-      <div className="flex items-center gap-4 flex-1">
-        {/* Search */}
-        <div className="relative w-48 lg:w-64">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search incidents..."
-            value={searchValue}
-            onChange={(e) => onSearchChange?.(e.target.value)}
-            aria-label="Search incidents"
-            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-md text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background transition-all duration-200"
-          />
-        </div>
+          {showFilters && (
+```
 
-        {/* Filters */}
-        <div className="relative flex items-center gap-2" ref={filtersRef}>
+If the error persists, check that all JSX tags are properly closed and that there are no unclosed braces `{` or `(` earlier in the file.
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={cn(
-              "flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-              showFilters || severityFilter || statusFilter
-                ? "bg-accent text-accent-foreground"
-                : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground border border-border"
-            )}
+            className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accent"
           >
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {(severityFilter || statusFilter) && (
-              <span className="ml-1 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
+<span className="ml-1 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
                 {(severityFilter ? 1 : 0) + (statusFilter ? 1 : 0)}
               </span>
             )}
@@ -143,24 +138,10 @@ export default function Topbar({
                       {option.label}
                     </option>
                   ))}
-                </select>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-4">
-        {/* System Status Pill */}
-        <div
-          onClick={() => setShowDiagnostics(true)}
+<div
+onClick={() => setShowDiagnostics(true)}
           className="flex items-center gap-2 px-3 py-1.5 bg-background border border-border rounded-full hover:bg-muted transition-colors cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            {/* API Status */}
-            <div className="flex items-center gap-1.5">
-              <div
-                className={cn(
                   "w-2 h-2 rounded-full",
                   isApiOnline ? "bg-success" : "bg-destructive"
                 )}
@@ -215,7 +196,19 @@ export default function Topbar({
           <span className="text-sm font-medium">Demo Analyst</span>
         </div>
       </div>
-    </header>
-  )
-}
+I need to see the actual code around line 204 to identify the missing closing parenthesis. Please provide the code context from approximately line 190-210 of the Topbar.tsx file.
 
+Common causes of TS1005 (')' expected):
+I don't have access to the file content. Please share the code snippet around line 207 of `packages/dashboard/src/components/layout/Topbar.tsx` (including a few lines before and after), and I'll provide the corrected lines immediately.
+
+return (
+  <div className="topbar">
+    {/* your JSX content */}
+  </div>
+);
+Without seeing the actual code, the error typically means a JSX tag is not properly closed. Check line 211 and surrounding lines for:
+- Missing closing `>` on an opening tag
+- Mismatched opening/closing tags
+- Unclosed self-closing tags that should use `/>`
+
+Please share the code snippet around line 211 for a precise fix.
